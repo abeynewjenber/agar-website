@@ -3,57 +3,344 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agar Transportation Solutions PLC | Addis Ababa Commuter & Taxi Matching</title>
-  <meta name="description" content="Agar Transportation Solutions PLC connects daily commuters with verified taxi owners across Addis Ababa." />
-  <script src="https://tailwindcss.com"></script>
+  <title>Agar Transportation Solutions PLC | Addis Ababa Contract Transport</title>
+  <meta name="description" content="ATS pairs commuters who travel the same corridor with one dedicated taxi and driver — every morning, and again at noon." />
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fbfbf8;
+      --surface: #ffffff;
+      --forest: #17352b;
+      --forest-hover: #0f261e;
+      --ink: #1a1f1c;
+      --muted: #5c6660;
+      --border: #e5e5df;
+      --pill-bg: #f3f3ee;
+      --amber: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, .serif {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(251, 251, 248, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--forest); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 11px; letter-spacing: 0.05em;
+    }
+    .brand-text strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.2; }
+    .brand-text span { font-size: 10px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+    .nav-links { display: flex; gap: 28px; font-size: 14px; color: var(--muted); }
+    .nav-links a:hover { color: var(--ink); }
+    .btn-outline-sm {
+      border: 1px solid var(--border); background: var(--surface);
+      padding: 8px 18px; border-radius: 999px; font-size: 13px; font-weight: 500;
+    }
+    .hero { padding: 72px 0 88px; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 56px; align-items: center; }
+    .eyebrow-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--pill-bg); border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: var(--muted);
+      text-transform: uppercase; margin-bottom: 24px;
+    }
+    .eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--forest); }
+    .hero h1 { font-size: clamp(42px, 5vw, 64px); line-height: 1.08; margin-bottom: 24px; }
+    .hero p { font-size: 16px; color: var(--muted); max-width: 490px; margin-bottom: 34px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+    .btn-primary {
+      background: var(--forest); color: #fff;
+      padding: 14px 26px; border-radius: 999px; font-size: 14px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-secondary {
+      background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+      padding: 14px 26px; border-radius: 999px; font-size: 14px; font-weight: 500;
+    }
+    .route-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 28px;
+      box-shadow: 0 12px 32px rgba(23, 53, 43, 0.04);
+    }
+    .route-card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .route-label { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: #8c7a5b; text-transform: uppercase; }
+    .day-pill { background: var(--pill-bg); padding: 4px 10px; border-radius: 999px; font-size: 11px; color: var(--muted); }
+    .stop { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+    .stop-left { display: flex; gap: 12px; }
+    .stop-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--forest); margin-top: 6px; }
+    .stop-dot.amber { background: var(--amber); }
+    .stop-name { font-size: 14px; font-weight: 500; }
+    .stop-type, .stop-time { font-size: 12px; color: var(--muted); }
+    .route-card-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 18px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted);
+    }
+    .plate-tag { background: var(--pill-bg); padding: 3px 8px; border-radius: 6px; font-weight: 600; color: var(--ink); font-size: 11px; }
+    .illustrative-note { font-size: 11px; color: var(--muted); margin-top: 12px; padding-left: 6px; }
+    .band { padding: 80px 0; border-top: 1px solid var(--border); }
+    .section-kicker { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; color: #8c7a5b; text-transform: uppercase; margin-bottom: 12px; }
+    .section-title { font-size: clamp(32px, 4vw, 44px); line-height: 1.15; margin-bottom: 48px; }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+    .step-item { border-top: 1px solid var(--border); padding-top: 24px; }
+    .step-num { font-size: 12px; font-weight: 600; color: #8c7a5b; margin-bottom: 14px; }
+    .step-item h3 { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+    .step-item p { font-size: 14px; color: var(--muted); }
+    .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .role-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 40px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .role-card h2 { font-size: 32px; margin-bottom: 24px; }
+    .check-list { list-style: none; margin-bottom: 32px; }
+    .check-list li { position: relative; padding-left: 24px; margin-bottom: 14px; font-size: 14px; color: var(--muted); }
+    .check-list li::before { content: "✓"; position: absolute; left: 0; color: var(--forest); font-weight: 600; }
+    .contract-band { background: var(--forest); color: #ffffff; border-top: none; padding: 84px 0; }
+    .contract-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+    .contract-band .section-kicker { color: #a7c4b8; }
+    .contract-band h2 { color: #ffffff; font-size: clamp(34px, 4vw, 46px); line-height: 1.12; }
+    .contract-pillars { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .pillar h4 { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #a7c4b8; margin-bottom: 10px; }
+    .pillar p { font-size: 14px; color: #e8efec; }
+    .areas-header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 24px; margin-bottom: 36px; }
+    .areas-header p { max-width: 440px; font-size: 14px; color: var(--muted); }
+    .subcities { display: flex; flex-wrap: wrap; gap: 12px; }
+    .city-pill { background: var(--surface); border: 1px solid var(--border); padding: 10px 20px; border-radius: 999px; font-size: 13px; font-weight: 500; }
+    footer { border-top: 1px solid var(--border); padding: 40px 0; font-size: 13px; color: var(--muted); }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+    .footer-links { display: flex; gap: 24px; }
+    @media (max-width: 860px) {
+      .hero-grid, .steps-grid, .dual-grid, .contract-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .contract-pillars { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
-<body class="bg-gray-50 text-gray-800 font-sans">
+<body>
 
-  <nav class="bg-emerald-700 text-white shadow">
-    <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
-      <a href="index.html" class="font-bold text-lg tracking-wide">Agar Transportation Solutions PLC</a>
-      <a href="register.html" class="bg-amber-400 text-gray-900 font-semibold px-4 py-2 rounded-lg hover:bg-amber-300">
-        Register Now
+  <nav>
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-badge">AGAR</div>
+        <div class="brand-text">
+          <strong>Agar Transportation</strong>
+          <span>Solutions PLC</span>
+        </div>
       </a>
+      <div class="nav-links">
+        <a href="#how-it-works">How it works</a>
+        <a href="#for-commuters">For commuters</a>
+        <a href="#for-owners">For taxi owners</a>
+        <a href="#areas">Areas</a>
+      </div>
+      <a href="register.html" class="btn-outline-sm">Register</a>
     </div>
   </nav>
 
-  <header class="max-w-5xl mx-auto px-4 py-16 text-center">
-    <h1 class="text-3xl md:text-5xl font-extrabold text-gray-900 mb-4">
-      Reliable Daily Commutes Across Addis Ababa
-    </h1>
-    <p class="text-lg text-gray-600 max-w-2xl mx-auto mb-8">
-      Agar Transportation Solutions PLC matches morning and evening commuters with registered taxi owners on fixed routes.
-    </p>
-    <div class="flex flex-col sm:flex-row justify-center gap-4">
-      <a href="register.html?role=commuter" class="bg-emerald-700 text-white font-semibold px-6 py-3 rounded-lg hover:bg-emerald-800">
-        Register as a Commuter
-      </a>
-      <a href="register.html?role=owner" class="bg-white border-2 border-emerald-700 text-emerald-700 font-semibold px-6 py-3 rounded-lg hover:bg-emerald-50">
-        Register as a Taxi Owner
-      </a>
+  <header class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow-pill">
+          <span class="eyebrow-dot"></span>
+          Addis Ababa &middot; Contract Transport
+        </div>
+        <h1>A seat that comes back for you.</h1>
+        <p>ATS pairs commuters who travel the same corridor with one dedicated taxi and driver — every morning, and again at noon. No queue, no bargaining, no waiting for a full car.</p>
+        <div class="hero-actions">
+          <a href="register.html?role=commuter" class="btn-primary">Register as a commuter &rarr;</a>
+          <a href="register.html?role=owner" class="btn-secondary">I own a taxi</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="route-card">
+          <div class="route-card-header">
+            <span class="route-label">&#9719; Morning Route</span>
+            <span class="day-pill">Mon &ndash; Fri</span>
+          </div>
+          <div class="stop">
+            <div class="stop-left">
+              <span class="stop-dot"></span>
+              <div>
+                <div class="stop-name">Bole Medhanialem</div>
+                <div class="stop-type">Pick-up</div>
+              </div>
+            </div>
+            <span class="stop-time">7:10</span>
+          </div>
+          <div class="stop">
+            <div class="stop-left">
+              <span class="stop-dot"></span>
+              <div>
+                <div class="stop-name">Megenagna</div>
+                <div class="stop-type">Pick-up</div>
+              </div>
+            </div>
+            <span class="stop-time">7:25</span>
+          </div>
+          <div class="stop" style="margin-bottom:0;">
+            <div class="stop-left">
+              <span class="stop-dot amber"></span>
+              <div>
+                <div class="stop-name">Kazanchis</div>
+                <div class="stop-type">Drop-off</div>
+              </div>
+            </div>
+            <span class="stop-time">7:40</span>
+          </div>
+          <div class="route-card-footer" style="margin-top:22px;">
+            <div><span class="plate-tag">AA 3 &middot; 12458</span> &nbsp; Dawit T.</div>
+            <div>2 seats open</div>
+          </div>
+        </div>
+        <div class="illustrative-note">&#9737; Illustrative route</div>
+      </div>
     </div>
   </header>
 
-  <section class="bg-white py-12 border-t">
-    <div class="max-w-5xl mx-auto px-4 grid md:grid-cols-3 gap-8 text-center">
-      <div class="p-6 rounded-xl bg-gray-50 border">
-        <h3 class="font-bold text-lg text-emerald-700 mb-2">1. Submit Your Route</h3>
-        <p class="text-sm text-gray-600">Commuters enter their pickup area, dropoff destination, and preferred shift.</p>
-      </div>
-      <div class="p-6 rounded-xl bg-gray-50 border">
-        <h3 class="font-bold text-lg text-emerald-700 mb-2">2. Verified Taxi Owners</h3>
-        <p class="text-sm text-gray-600">Taxi owners register their vehicle plate number, route, and payment slip.</p>
-      </div>
-      <div class="p-6 rounded-xl bg-gray-50 border">
-        <h3 class="font-bold text-lg text-emerald-700 mb-2">3. Daily Seat Matching</h3>
-        <p class="text-sm text-gray-600">Our team pairs riders and drivers along the same corridor for predictable daily travel.</p>
+  <div class="band" id="how-it-works">
+    <div class="container">
+      <div class="section-kicker">How It Works</div>
+      <h2 class="section-title">Three steps to a standing seat.</h2>
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-num">01</div>
+          <h3>Register your route</h3>
+          <p>Tell us your home area, your work area, and the times you travel in the morning and at noon.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">02</div>
+          <h3>We match by area</h3>
+          <p>Commuters travelling the same corridor are grouped, then paired with a taxi that already works that area.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">03</div>
+          <h3>Ride morning and noon</h3>
+          <p>The same driver, the same seat, the same window — held for you under a written contract.</p>
+        </div>
       </div>
     </div>
-  </section>
+  </div>
 
-  <footer class="text-center text-sm text-gray-500 py-8">
-    &copy; 2026 Agar Transportation Solutions PLC. Addis Ababa, Ethiopia.
+  <div class="band">
+    <div class="container dual-grid">
+      <div class="role-card" id="for-commuters">
+        <div>
+          <div class="section-kicker">For Commuters</div>
+          <h2>The same ride, twice a day.</h2>
+          <ul class="check-list">
+            <li>A fixed seat on a route that matches where you live and work</li>
+            <li>One driver you know, with the plate registered with ATS</li>
+            <li>Morning pick-up and the noon return, both on the contract</li>
+            <li>A monthly fare agreed in writing — no daily bargaining</li>
+          </ul>
+        </div>
+        <div><a href="register.html?role=commuter" class="btn-primary">Register as a commuter &rarr;</a></div>
+      </div>
+
+      <div class="role-card" id="for-owners">
+        <div>
+          <div class="section-kicker">For Taxi Owners</div>
+          <h2>Steady weekday work.</h2>
+          <ul class="check-list">
+            <li>Registered with your plate, vehicle and the areas you serve</li>
+            <li>Matched to a group of commuters along your corridor</li>
+            <li>Morning and noon trips booked ahead, not hunted for</li>
+            <li>Terms and payments handled through ATS</li>
+          </ul>
+        </div>
+        <div><a href="register.html?role=owner" class="btn-secondary">Register your taxi &rarr;</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="contract-band">
+    <div class="container contract-grid">
+      <div>
+        <div class="section-kicker">The Contract</div>
+        <h2>A contract,<br/>not a scramble.</h2>
+      </div>
+      <div class="contract-pillars">
+        <div class="pillar">
+          <h4>Agreed Fare</h4>
+          <p>One monthly amount, set before the first ride.</p>
+        </div>
+        <div class="pillar">
+          <h4>Pick-Up Window</h4>
+          <p>A stated time range for morning and noon.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band" id="areas">
+    <div class="container">
+      <div class="areas-header">
+        <div>
+          <div class="section-kicker">Where We Run</div>
+          <h2 class="section-title" style="margin-bottom:0;">Across Addis Ababa.</h2>
+        </div>
+        <p>Routes are built along the corridors our commuters actually travel. If your area is not listed yet, register anyway — new corridors open as demand grows.</p>
+      </div>
+      <div class="subcities">
+        <span class="city-pill">Bole</span>
+        <span class="city-pill">Yeka</span>
+        <span class="city-pill">Kirkos</span>
+        <span class="city-pill">Arada</span>
+        <span class="city-pill">Gulele</span>
+        <span class="city-pill">Lideta</span>
+        <span class="city-pill">Addis Ketema</span>
+        <span class="city-pill">Kolfe Keranio</span>
+        <span class="city-pill">Nifas Silk-Lafto</span>
+        <span class="city-pill">Akaki Kaliti</span>
+        <span class="city-pill">Lemi Kura</span>
+        <span class="city-pill">Bole Lemi</span>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="brand">
+        <div class="brand-badge">AGAR</div>
+        <div class="brand-text">
+          <strong>Agar Transportation</strong>
+          <span>Solutions PLC &middot; Addis Ababa</span>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="#how-it-works">How it works</a>
+        <a href="#for-commuters">Commuters</a>
+        <a href="#for-owners">Taxi owners</a>
+      </div>
+      <div>&copy; 2026 Agar Transportation Solutions PLC</div>
+    </div>
   </footer>
 
 </body>
