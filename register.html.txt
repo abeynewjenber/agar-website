@@ -1,0 +1,96 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register | Agar Transportation Solutions PLC</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+  <nav class="bg-emerald-700 text-white shadow">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+      <a href="index.html" class="font-bold text-lg">Agar Transportation Solutions PLC</a>
+      <a href="index.html" class="text-sm underline">Back to Home</a>
+    </div>
+  </nav>
+
+  <main class="max-w-xl mx-auto px-4 py-10">
+    <!-- Role Switcher Tabs -->
+    <div class="grid grid-cols-2 gap-2 bg-gray-200 p-1 rounded-lg mb-6">
+      <button id="tab-commuter" onclick="switchTab('commuter')" class="py-2 rounded-md font-semibold bg-white text-emerald-700 shadow">
+        Commuter Signup
+      </button>
+      <button id="tab-owner" onclick="switchTab('owner')" class="py-2 rounded-md font-semibold text-gray-600">
+        Taxi Owner Signup
+      </button>
+    </div>
+
+    <div id="status-box" class="hidden mb-4 p-4 rounded-lg text-sm font-medium"></div>
+
+    <!-- Commuter Form -->
+    <form id="commuter-form" class="bg-white p-6 rounded-xl shadow space-y-4">
+      <h2 class="text-xl font-bold text-gray-900">Commuter Registration</h2>
+      <div>
+        <label class="block text-sm font-medium mb-1">Full Name *</label>
+        <input type="text" id="c-name" required class="w-full border rounded-lg px-3 py-2" placeholder="Abebe Kebede" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Phone Number *</label>
+        <input type="tel" id="c-phone" required class="w-full border rounded-lg px-3 py-2" placeholder="0911..." />
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Pickup Location</label>
+        <input type="text" id="c-pickup" class="w-full border rounded-lg px-3 py-2" placeholder="e.g. Kara / Kotebe" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Dropoff Location</label>
+        <input type="text" id="c-dropoff" class="w-full border rounded-lg px-3 py-2" placeholder="e.g. Bole" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Preferred Shift</label>
+        <select id="c-shift" class="w-full border rounded-lg px-3 py-2">
+          <option value="Morning">Morning</option>
+          <option value="Evening">Evening</option>
+          <option value="Both">Both (Morning & Evening)</option>
+        </select>
+      </div>
+      <button type="submit" class="w-full bg-emerald-700 text-white font-semibold py-3 rounded-lg hover:bg-emerald-800">
+        Submit Commuter Registration
+      </button>
+    </form>
+
+    <!-- Taxi Owner Form -->
+    <form id="owner-form" class="hidden bg-white p-6 rounded-xl shadow space-y-4">
+      <h2 class="text-xl font-bold text-gray-900">Taxi Owner Registration</h2>
+      <div>
+        <label class="block text-sm font-medium mb-1">Owner Full Name *</label>
+        <input type="text" id="o-name" required class="w-full border rounded-lg px-3 py-2" placeholder="Full Name" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Phone Number *</label>
+        <input type="tel" id="o-phone" required class="w-full border rounded-lg px-3 py-2" placeholder="0911..." />
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Car Plate Number *</label>
+        <input type="text" id="o-plate" required class="w-full border rounded-lg px-3 py-2" placeholder="e.g. AA 2 B12345" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Operating Route</label>
+        <input type="text" id="o-route" class="w-full border rounded-lg px-3 py-2" placeholder="e.g. Bole - Kara" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Upload Payment Slip (Photo or PDF)</label>
+        <input type="file" id="o-slip" accept="image/*,.pdf" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <button type="submit" id="o-submit" class="w-full bg-emerald-700 text-white font-semibold py-3 rounded-lg hover:bg-emerald-800">
+        Submit Taxi Owner Registration
+      </button>
+    </form>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
