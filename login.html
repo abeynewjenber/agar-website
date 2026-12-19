@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In | Agar Transportation Solutions PLC</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net"></script>
+  <style>
+    :root {
+      --bg: #fbfbf8;
+      --surface: #ffffff;
+      --forest: #17352b;
+      --forest-hover: #0f261e;
+      --ink: #1a1f1c;
+      --muted: #5c6660;
+      --border: #e5e5df;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    h1 { font-family: 'Playfair Display', Georgia, serif; font-weight: 400; letter-spacing: -0.02em; }
+    a { text-decoration: none; color: inherit; }
+    nav { border-bottom: 1px solid var(--border); background: rgba(251, 251, 248, 0.94); }
+    .nav-inner { max-width: 1120px; margin: 0 auto; padding: 0 24px; height: 76px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 36px; height: 36px; border-radius: 8px; background: var(--forest); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 11px;
+    }
+    .brand-text strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.2; }
+    .brand-text span { font-size: 10px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+    .btn-outline-sm { border: 1px solid var(--border); background: var(--surface); padding: 8px 18px; border-radius: 999px; font-size: 13px; }
+    .auth-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+    .auth-card {
+      width: 100%; max-width: 420px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 20px; padding: 40px 32px;
+      box-shadow: 0 12px 32px rgba(23, 53, 43, 0.04); text-align: center;
+    }
+    .logo-circle {
+      width: 48px; height: 48px; border-radius: 50%; background: var(--forest); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12px; margin-bottom: 16px;
+    }
+    .auth-card h1 { font-size: 30px; margin-bottom: 6px; }
+    .auth-card p.sub { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+    .field { text-align: left; margin-bottom: 16px; }
+    label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 6px; color: var(--ink); }
+    input {
+      width: 100%; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 14px; background: var(--bg); outline: none;
+    }
+    input:focus { border-color: var(--forest); background: #fff; }
+    .btn-submit {
+      width: 100%; background: var(--forest); color: #fff; border: none;
+      padding: 13px; border-radius: 999px; font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 8px;
+    }
+    .btn-submit:hover { background: var(--forest-hover); }
+    .err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 10px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; display: none; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-badge">AGAR</div>
+        <div class="brand-text">
+          <strong>Agar Transportation</strong>
+          <span>Solutions PLC</span>
+        </div>
+      </a>
+      <a href="index.html" class="btn-outline-sm">&larr; Home</a>
+    </div>
+  </nav>
+
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="logo-circle">AGAR</div>
+      <h1>Welcome back</h1>
+      <p class="sub">Sign in to continue to Agar Transportation Solutions</p>
+
+      <div id="err-box" class="err"></div>
+
+      <form id="login-form">
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="email" required placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" id="login-btn" class="btn-submit">Sign in</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://zsyzzzfzosidapobonpl.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpzeXp6emZ6b3NpZGFwb2JvbnBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMTk5MDcsImV4cCI6MjExMjg5NTkwN30.QjEeS42Xp3N4J07LCRKw3DDhrkS-mzA9G3yDrCJAVkU";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    db.auth.getSession().then(({ data }) => {
+      if (data.session) window.location.href = "admin.html";
+    });
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("login-btn");
+      const errBox = document.getElementById("err-box");
+      errBox.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+
+      const { error } = await db.auth.signInWithPassword({
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+      });
+
+      if (error) {
+        errBox.textContent = error.message;
+        errBox.style.display = "block";
+        btn.disabled = false;
+        btn.textContent = "Sign in";
+      } else {
+        window.location.href = "admin.html";
+      }
+    });
+  </script>
+</body>
+</html>
