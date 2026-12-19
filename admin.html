@@ -300,7 +300,8 @@
         .subscribe();
     }
 
-    let activeRouteLayer = null;
+    let routeLayers = [];
+    let allFoundRoutes = [];
     let activeStartMarker = null;
     let activeEndMarker = null;
     let currentRouteCoords = [
@@ -318,6 +319,25 @@
       return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), label: data[0].display_name.split(",")[0] };
     }
 
+    function selectRouteOption(index) {
+      routeLayers.forEach((layer, i) => {
+        if (i === index) {
+          layer.setStyle({ color: "#17352b", weight: 6, opacity: 1 });
+          layer.bringToFront();
+        } else {
+          layer.setStyle({ color: "#9ca3af", weight: 4, opacity: 0.65 });
+        }
+      });
+
+      document.querySelectorAll(".route-opt-btn").forEach((btn, i) => {
+        btn.style.background = i === index ? "#17352b" : "#f3f3ee";
+        btn.style.color = i === index ? "#ffffff" : "#1a1f1c";
+      });
+
+      const chosen = allFoundRoutes[index];
+      currentRouteCoords = chosen.geometry.coordinates.map(c => [c[1], c[0]]);
+    }
+
     async function calculateGroundRoute() {
       const startText = document.getElementById("route-start").value.trim();
       const endText = document.getElementById("route-end").value.trim();
@@ -329,20 +349,19 @@
       }
 
       metricsBox.style.display = "block";
-      metricsBox.textContent = "Searching places and calculating ground road route...";
+      metricsBox.textContent = "Searching places and finding alternative ground routes...";
 
       const startPt = await geocodeAddis(startText);
       const endPt = await geocodeAddis(endText);
 
       if (!startPt || !endPt) {
-        metricsBox.textContent = "Could not find one of those places. Try adding a nearby landmark (e.g. Yeka, Bole, CMC, Piazza, Mexico).";
+        metricsBox.textContent = "Could not find one of those places. Try adding a nearby landmark (e.g. Hayahulet, Bole, CMC, Piazza, Mexico).";
         return;
       }
 
-      // Fetch real road geometry & distance from OSRM
       const osrmUrl = "https://router.project-osrm.org/route/v1/driving/" +
         startPt.lng + "," + startPt.lat + ";" + endPt.lng + "," + endPt.lat +
-        "?overview=full&geometries=geojson";
+        "?overview=full&geometries=geojson&alternatives=3&steps=true";
 
       const routeRes = await fetch(osrmUrl);
       const routeData = await routeRes.json();
@@ -352,14 +371,10 @@
         return;
       }
 
-      const route = routeData.routes[0];
-      const km = (route.distance / 1000).toFixed(2);
-      const mins = Math.round(route.duration / 60);
+      allFoundRoutes = routeData.routes.sort((a, b) => a.distance - b.distance);
 
-      // Convert [lng, lat] to Leaflet [lat, lng]
-      currentRouteCoords = route.geometry.coordinates.map(c => [c[1], c[0]]);
-
-      if (activeRouteLayer) mapInstance.removeLayer(activeRouteLayer);
+      routeLayers.forEach(l => mapInstance.removeLayer(l));
+      routeLayers = [];
       if (activeStartMarker) mapInstance.removeLayer(activeStartMarker);
       if (activeEndMarker) mapInstance.removeLayer(activeEndMarker);
 
@@ -368,19 +383,38 @@
       activeEndMarker = L.marker([endPt.lat, endPt.lng]).addTo(mapInstance)
         .bindPopup("<strong>Destination:</strong> " + endPt.label);
 
-      activeRouteLayer = L.polyline(currentRouteCoords, {
-        color: "#d97706",
-        weight: 5
-      }).addTo(mapInstance);
+      const group = L.featureGroup();
 
-      mapInstance.fitBounds(activeRouteLayer.getBounds(), { padding: [40, 40] });
+      allFoundRoutes.forEach((rt, idx) => {
+        const coords = rt.geometry.coordinates.map(c => [c[1], c[0]]);
+        const poly = L.polyline(coords, {
+          color: idx === 0 ? "#17352b" : "#9ca3af",
+          weight: idx === 0 ? 6 : 4,
+          opacity: idx === 0 ? 1 : 0.65
+        }).addTo(mapInstance);
+        poly.on("click", () => selectRouteOption(idx));
+        routeLayers.push(poly);
+        group.addLayer(poly);
+      });
+
+      mapInstance.fitBounds(group.getBounds(), { padding: [40, 40] });
+
+      const buttonsHtml = allFoundRoutes.map((rt, idx) => {
+        const km = (rt.distance / 1000).toFixed(2);
+        const mins = Math.round(rt.duration / 60);
+        const viaName = (rt.legs && rt.legs[0] && rt.legs[0].summary) ? "via " + rt.legs[0].summary : "Option " + (idx + 1);
+        const tag = idx === 0 ? " (Shortest)" : "";
+        return "<button type='button' class='route-opt-btn' onclick='selectRouteOption(" + idx + ")' style='border:1px solid #e5e5df;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:500;cursor:pointer;margin-right:8px;margin-top:8px;'>" +
+          "Route " + (idx + 1) + tag + " (" + viaName + "): <strong>" + km + " km</strong> &middot; ~" + mins + " min" +
+        "</button>";
+      }).join("");
 
       metricsBox.innerHTML =
-        "Ground Route: <strong>" + startPt.label + " &rarr; " + endPt.label + "</strong> &nbsp;|&nbsp; " +
-        "Distance: <strong>" + km + " km</strong> &nbsp;|&nbsp; " +
-        "Est. Drive Time: <strong>~" + mins + " min</strong>";
-    }
+        "<div><strong>" + startPt.label + " &rarr; " + endPt.label + "</strong> &mdash; Select a ground route option:</div>" +
+        "<div>" + buttonsHtml + "</div>";
 
+      selectRouteOption(0);
+    }
     function simulateDemoRide() {
       if (!currentRouteCoords || !currentRouteCoords.length) return;
       let step = 0;
