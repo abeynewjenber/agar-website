@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Driver Trip Tracker | Agar Transportation Solutions PLC</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #fbfbf8;
+      --surface: #ffffff;
+      --forest: #17352b;
+      --ink: #1a1f1c;
+      --muted: #5c6660;
+      --border: #e5e5df;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding: 24px 16px; max-width: 440px; margin: 0 auto;
+    }
+    .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+    .badge {
+      width: 34px; height: 34px; border-radius: 8px; background: var(--forest); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 10px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 28px;
+      box-shadow: 0 12px 32px rgba(23, 53, 43, 0.04);
+    }
+    .kicker { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; color: #8c7a5b; text-transform: uppercase; margin-bottom: 6px; }
+    h1 { font-family: 'Playfair Display', Georgia, serif; font-weight: 400; font-size: 28px; margin-bottom: 8px; }
+    p { font-size: 13px; color: var(--muted); margin-bottom: 22px; line-height: 1.5; }
+    label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 6px; }
+    input {
+      width: 100%; padding: 12px 14px; border: 1px solid var(--border);
+      border-radius: 10px; margin-bottom: 16px; font-size: 14px; background: var(--bg); outline: none;
+    }
+    input:focus { border-color: var(--forest); background: #fff; }
+    button {
+      width: 100%; padding: 14px; border-radius: 999px; border: none;
+      font-size: 14px; font-weight: 500; cursor: pointer;
+    }
+    .start { background: var(--forest); color: #fff; }
+    .stop { background: #dc2626; color: #fff; margin-top: 10px; display: none; }
+    #log {
+      margin-top: 18px; padding: 12px; border-radius: 10px; font-size: 13px;
+      background: #f3f3ee; color: var(--forest); font-weight: 500; display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="badge">AGAR</div>
+    <strong style="font-size:14px;">Agar Transportation Solutions</strong>
+  </div>
+
+  <div class="card">
+    <div class="kicker">Driver GPS Broadcast</div>
+    <h1>Start your trip.</h1>
+    <p>Tap Start Live Trip when you begin your morning or noon run so ATS staff and commuters can follow your taxi on the live map.</p>
+
+    <label>Car Plate Number *</label>
+    <input type="text" id="plate" placeholder="e.g. AA 3 · 12458" required />
+
+    <label>Driver Name</label>
+    <input type="text" id="driver" placeholder="e.g. Dawit T." />
+
+    <button class="start" id="start-btn" onclick="startTrip()">&#9654; Start Live Trip</button>
+    <button class="stop" id="stop-btn" onclick="stopTrip()">&#9632; End Trip</button>
+    <div id="log"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://zsyzzzfzosidapobonpl.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpzeXp6emZ6b3NpZGFwb2JvbnBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMTk5MDcsImV4cCI6MjExMjg5NTkwN30.QjEeS42Xp3N4J07LCRKw3DDhrkS-mzA9G3yDrCJAVkU";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let watchId = null;
+
+    function showLog(text) {
+      const el = document.getElementById("log");
+      el.textContent = text;
+      el.style.display = "block";
+    }
+
+    function startTrip() {
+      const plate = document.getElementById("plate").value.trim();
+      const driver = document.getElementById("driver").value.trim();
+      if (!plate) { alert("Enter your plate number first."); return; }
+      if (!navigator.geolocation) { alert("GPS is not supported on this device."); return; }
+
+      document.getElementById("start-btn").style.display = "none";
+      document.getElementById("stop-btn").style.display = "block";
+      showLog("Acquiring GPS signal...");
+
+      watchId = navigator.geolocation.watchPosition(async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        const { error } = await db.from("taxi_locations").upsert({
+          plate_number: plate,
+          driver_name: driver,
+          lat: latitude,
+          lng: longitude,
+          is_moving: true,
+          updated_at: new Date().toISOString()
+        });
+        if (error) {
+          showLog("Database error: " + error.message);
+        } else {
+          showLog("Live GPS active (" + plate + "): " + latitude.toFixed(5) + ", " + longitude.toFixed(5));
+        }
+      }, (err) => {
+        showLog("GPS Error: " + err.message);
+      }, { enableHighAccuracy: true, maximumAge: 3000 });
+    }
+
+    async function stopTrip() {
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      const plate = document.getElementById("plate").value.trim();
+      if (plate) {
+        await db.from("taxi_locations").update({ is_moving: false }).eq("plate_number", plate);
+      }
+      document.getElementById("start-btn").style.display = "block";
+      document.getElementById("stop-btn").style.display = "none";
+      showLog("Trip ended. Live tracking stopped.");
+    }
+  </script>
+</body>
+</html>
