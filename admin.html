@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Console | Agar Transportation Solutions PLC</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net"></script>
+  <style>
+    :root {
+      --bg: #fbfbf8;
+      --surface: #ffffff;
+      --forest: #17352b;
+      --ink: #1a1f1c;
+      --muted: #5c6660;
+      --border: #e5e5df;
+      --pill-bg: #f3f3ee;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+    }
+    h1, h2 { font-family: 'Playfair Display', Georgia, serif; font-weight: 400; letter-spacing: -0.02em; }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    nav { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 8px; background: var(--forest); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 10px;
+    }
+    .nav-right { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+    .btn-sm {
+      border: 1px solid var(--border); background: var(--surface); padding: 7px 14px;
+      border-radius: 999px; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .btn-dark-sm { background: var(--forest); color: #fff; border: none; }
+
+    .header-band { padding: 36px 0 24px; }
+    .kicker { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; color: #8c7a5b; text-transform: uppercase; margin-bottom: 6px; }
+    .header-band h1 { font-size: 36px; margin-bottom: 6px; }
+    .header-band p { font-size: 14px; color: var(--muted); }
+
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 28px; flex-wrap: wrap; }
+    .tab-btn {
+      background: transparent; border: none; padding: 10px 16px; font-size: 13px; font-weight: 500;
+      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active { color: var(--ink); border-bottom-color: var(--forest); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .stat-card span { font-size: 12px; color: var(--muted); }
+    .stat-card strong { display: block; font-size: 28px; font-weight: 600; margin-top: 4px; color: var(--forest); }
+
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow-x: auto; margin-bottom: 40px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th { padding: 14px 18px; border-bottom: 1px solid var(--border); color: var(--muted); font-weight: 500; background: #fafaf7; }
+    td { padding: 14px 18px; border-bottom: 1px solid var(--border); }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 500;
+      background: #fef3c7; color: #92400e;
+    }
+    .badge.approved { background: #dcfce7; color: #166534; }
+    .slip-link { color: var(--forest); font-weight: 600; text-decoration: underline; }
+    .hidden { display: none; }
+    @media (max-width: 768px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-badge">AGAR</div>
+        <div><strong style="font-size:14px;">ATS Staff Console</strong></div>
+      </a>
+      <div class="nav-right">
+        <span id="admin-email" style="color:var(--muted);"></span>
+        <a href="index.html" class="btn-sm">View Website</a>
+        <button onclick="logout()" class="btn-sm btn-dark-sm">Sign out</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="header-band">
+      <div class="kicker">Operations &amp; Matching</div>
+      <h1>Staff Console</h1>
+      <p>Monitor commuter route requests, verify taxi registrations, and inspect uploaded payment slips.</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><span>Total Commuters</span><strong id="stat-commuters">0</strong></div>
+      <div class="stat-card"><span>Registered Taxis</span><strong id="stat-taxis">0</strong></div>
+      <div class="stat-card"><span>Pending Approvals</span><strong id="stat-pending">0</strong></div>
+      <div class="stat-card"><span>Approved / Active</span><strong id="stat-approved">0</strong></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="btn-commuters" onclick="showSection('commuters')">Commuters</button>
+      <button class="tab-btn" id="btn-taxis" onclick="showSection('taxis')">Taxi Owners &amp; Slips</button>
+    </div>
+
+    <div id="sec-commuters" class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Commuter</th>
+            <th>Phone</th>
+            <th>Corridor</th>
+            <th>Times &amp; Days</th>
+            <th>Seats</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="commuters-body">
+          <tr><td colspan="7" style="color:var(--muted);">Loading commuters...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="sec-taxis" class="table-card hidden">
+      <table>
+        <thead>
+          <tr>
+            <th>Owner / Driver</th>
+            <th>Phone</th>
+            <th>Plate</th>
+            <th>Corridor</th>
+            <th>Seats</th>
+            <th>Payment Slip</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="taxis-body">
+          <tr><td colspan="8" style="color:var(--muted);">Loading taxi owners...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://zsyzzzfzosidapobonpl.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpzeXp6emZ6b3NpZGFwb2JvbnBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMTk5MDcsImV4cCI6MjExMjg5NTkwN30.QjEeS42Xp3N4J07LCRKw3DDhrkS-mzA9G3yDrCJAVkU";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function init() {
+      const { data } = await db.auth.getSession();
+      if (!data.session) {
+        window.location.href = "login.html";
+        return;
+      }
+      document.getElementById("admin-email").textContent = data.session.user.email;
+      loadData();
+    }
+
+    function showSection(name) {
+      document.getElementById("sec-commuters").classList.toggle("hidden", name !== "commuters");
+      document.getElementById("sec-taxis").classList.toggle("hidden", name !== "taxis");
+      document.getElementById("btn-commuters").classList.toggle("active", name === "commuters");
+      document.getElementById("btn-taxis").classList.toggle("active", name === "taxis");
+    }
+
+    async function loadData() {
+      const { data: commuters } = await db.from("commuters").select("*").order("created_at", { ascending: false });
+      const { data: taxis } = await db.from("taxi_owners").select("*").order("created_at", { ascending: false });
+
+      const cList = commuters || [];
+      const tList = taxis || [];
+
+      document.getElementById("stat-commuters").textContent = cList.length;
+      document.getElementById("stat-taxis").textContent = tList.length;
+      const all = [...cList, ...tList];
+      document.getElementById("stat-pending").textContent = all.filter(x => x.status !== "Approved").length;
+      document.getElementById("stat-approved").textContent = all.filter(x => x.status === "Approved").length;
+
+      document.getElementById("commuters-body").innerHTML = cList.length ? cList.map(c => `
+        <tr>
+          <td><strong>${c.full_name || ""}</strong><br><span style="font-size:11px;color:var(--muted);">${c.category || "General"}</span></td>
+          <td>${c.phone || ""}</td>
+          <td>${c.pickup_location || ""} &rarr; ${c.dropoff_location || ""}</td>
+          <td>${c.travel_times || "07:00 · 12:30"}<br><span style="font-size:11px;color:var(--muted);">${c.travel_days || "Mon–Fri"}</span></td>
+          <td>${c.seats || 1}</td>
+          <td><span class="badge ${c.status === "Approved" ? "approved" : ""}">${c.status || "Pending"}</span></td>
+          <td>${c.status !== "Approved" ? `<button class="btn-sm" onclick="approveRow('commuters', ${c.id})">Approve</button>` : "—"}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="7">No commuters registered yet.</td></tr>`;
+
+      document.getElementById("taxis-body").innerHTML = tList.length ? tList.map(t => `
+        <tr>
+          <td><strong>${t.owner_name || ""}</strong></td>
+          <td>${t.phone || ""}</td>
+          <td><span style="background:var(--pill-bg);padding:3px 8px;border-radius:6px;font-weight:600;">${t.plate_number || ""}</span></td>
+          <td>${t.route || ""}</td>
+          <td>${t.seat_capacity || 4}</td>
+          <td>${t.payment_slip_url ? `<a href="${t.payment_slip_url}" target="_blank" class="slip-link">View Slip &nearr;</a>` : "No file"}</td>
+          <td><span class="badge ${t.status === "Approved" ? "approved" : ""}">${t.status || "Pending"}</span></td>
+          <td>${t.status !== "Approved" ? `<button class="btn-sm" onclick="approveRow('taxi_owners', ${t.id})">Approve</button>` : "—"}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="8">No taxis registered yet.</td></tr>`;
+    }
+
+    async function approveRow(table, id) {
+      await db.from(table).update({ status: "Approved" }).eq("id", id);
+      loadData();
+    }
+
+    async function logout() {
+      await db.auth.signOut();
+      window.location.href = "login.html";
+    }
+
+    init();
+  </script>
+</body>
+</html>
