@@ -1,9 +1,8 @@
-﻿const SUPABASE_URL = "https://zsyzzzfzosidapobonpl.supabase.co";
+const SUPABASE_URL = "https://supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpzeXp6emZ6b3NpZGFwb2JvbnBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMTk5MDcsImV4cCI6MjExMjg5NTkwN30.QjEeS42Xp3N4J07LCRKw3DDhrkS-mzA9G3yDrCJAVkU";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// Tab switching logic
 function switchTab(role) {
   const cForm = document.getElementById("commuter-form");
   const oForm = document.getElementById("owner-form");
@@ -13,17 +12,16 @@ function switchTab(role) {
   if (role === "owner") {
     cForm.classList.add("hidden");
     oForm.classList.remove("hidden");
-    oTab.className = "py-2 rounded-md font-semibold bg-white text-emerald-700 shadow";
-    cTab.className = "py-2 rounded-md font-semibold text-gray-600";
+    oTab.classList.add("active");
+    cTab.classList.remove("active");
   } else {
     oForm.classList.add("hidden");
     cForm.classList.remove("hidden");
-    cTab.className = "py-2 rounded-md font-semibold bg-white text-emerald-700 shadow";
-    oTab.className = "py-2 rounded-md font-semibold text-gray-600";
+    cTab.classList.add("active");
+    oTab.classList.remove("active");
   }
 }
 
-// Auto-select tab if linked with ?role=owner
 if (new URLSearchParams(window.location.search).get("role") === "owner") {
   switchTab("owner");
 }
@@ -31,13 +29,9 @@ if (new URLSearchParams(window.location.search).get("role") === "owner") {
 function showStatus(msg, isError = false) {
   const box = document.getElementById("status-box");
   box.textContent = msg;
-  box.className = isError
-    ? "mb-4 p-4 rounded-lg text-sm font-medium bg-red-100 text-red-800"
-    : "mb-4 p-4 rounded-lg text-sm font-medium bg-emerald-100 text-emerald-800";
-  box.classList.remove("hidden");
+  box.className = isError ? "status err" : "status ok";
 }
 
-// Handle Commuter Form Submission
 document.getElementById("commuter-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const { error } = await db.from("commuters").insert([{
@@ -45,18 +39,21 @@ document.getElementById("commuter-form").addEventListener("submit", async (e) =>
     phone: document.getElementById("c-phone").value.trim(),
     pickup_location: document.getElementById("c-pickup").value.trim(),
     dropoff_location: document.getElementById("c-dropoff").value.trim(),
-    shift: document.getElementById("c-shift").value
+    travel_times: document.getElementById("c-times").value.trim(),
+    travel_days: document.getElementById("c-days").value,
+    category: document.getElementById("c-category").value,
+    seats: parseInt(document.getElementById("c-seats").value, 10) || 1,
+    status: "Pending"
   }]);
 
   if (error) {
     showStatus("Error saving registration: " + error.message, true);
   } else {
-    showStatus("Thank you! Your commuter registration has been received.");
+    showStatus("Thank you! Your commuter route has been submitted (Status: Pending).");
     e.target.reset();
   }
 });
 
-// Handle Taxi Owner Form Submission + Payment Slip Upload
 document.getElementById("owner-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = document.getElementById("o-submit");
@@ -76,7 +73,7 @@ document.getElementById("owner-form").addEventListener("submit", async (e) => {
     if (uploadError) {
       showStatus("Payment slip upload failed: " + uploadError.message, true);
       btn.disabled = false;
-      btn.textContent = "Submit Taxi Owner Registration";
+      btn.textContent = "Submit taxi registration →";
       return;
     }
 
@@ -88,18 +85,19 @@ document.getElementById("owner-form").addEventListener("submit", async (e) => {
     owner_name: document.getElementById("o-name").value.trim(),
     phone: document.getElementById("o-phone").value.trim(),
     plate_number: document.getElementById("o-plate").value.trim(),
+    seat_capacity: parseInt(document.getElementById("o-seats").value, 10) || 4,
     route: document.getElementById("o-route").value.trim(),
-    payment_slip_url: slipUrl
+    payment_slip_url: slipUrl,
+    status: "Pending"
   }]);
 
   btn.disabled = false;
-  btn.textContent = "Submit Taxi Owner Registration";
+  btn.textContent = "Submit taxi registration →";
 
   if (error) {
     showStatus("Error saving registration: " + error.message, true);
   } else {
-    showStatus("Success! Taxi owner registration and payment slip saved.");
+    showStatus("Success! Your taxi registration and payment slip have been saved.");
     e.target.reset();
   }
 });
-
