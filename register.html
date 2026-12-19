@@ -1,96 +1,225 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Register | Agar Transportation Solutions PLC</title>
-<script src="https://tailwindcss.com"></script>
-<script src="https://jsdelivr.net"></script>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --bg: #fbfbf8;
+      --surface: #ffffff;
+      --forest: #17352b;
+      --forest-hover: #0f261e;
+      --ink: #1a1f1c;
+      --muted: #5c6660;
+      --border: #e5e5df;
+      --pill-bg: #f3f3ee;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    nav {
+      background: rgba(251, 251, 248, 0.94);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--forest); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 11px; letter-spacing: 0.05em;
+    }
+    .brand-text strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.2; }
+    .brand-text span { font-size: 10px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+    .btn-outline-sm {
+      border: 1px solid var(--border); background: var(--surface);
+      padding: 8px 18px; border-radius: 999px; font-size: 13px; font-weight: 500;
+    }
+    .form-wrap { max-width: 540px; margin: 48px auto 80px; padding: 0 20px; }
+    .role-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--pill-bg); border: 1px solid var(--border);
+      padding: 5px; border-radius: 999px; margin-bottom: 24px;
+    }
+    .role-btn {
+      border: none; background: transparent; padding: 10px 16px;
+      border-radius: 999px; font-size: 13px; font-weight: 500;
+      color: var(--muted); cursor: pointer; transition: all 0.2s;
+    }
+    .role-btn.active { background: var(--forest); color: #ffffff; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 36px;
+      box-shadow: 0 12px 32px rgba(23, 53, 43, 0.04);
+    }
+    .kicker {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+      color: #8c7a5b; text-transform: uppercase; margin-bottom: 8px;
+    }
+    .card h1 { font-size: 32px; margin-bottom: 8px; }
+    .card p.sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+    .field { margin-bottom: 16px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: var(--ink); }
+    input, select {
+      width: 100%; padding: 11px 14px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; font-family: inherit;
+      background: var(--bg); color: var(--ink); outline: none;
+    }
+    input:focus, select:focus { border-color: var(--forest); background: #fff; }
+    .btn-submit {
+      width: 100%; background: var(--forest); color: #fff; border: none;
+      padding: 14px; border-radius: 999px; font-size: 14px; font-weight: 500;
+      cursor: pointer; margin-top: 8px;
+    }
+    .btn-submit:hover { background: var(--forest-hover); }
+    .hidden { display: none; }
+    .status { padding: 14px 16px; border-radius: 12px; font-size: 13px; margin-bottom: 20px; font-weight: 500; }
+    .status.ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .status.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    @media (max-width: 540px) { .field-row { grid-template-columns: 1fr; } }
+  </style>
 </head>
-<body class="bg-gray-50 text-gray-800 font-sans">
+<body>
 
-  <nav class="bg-emerald-700 text-white shadow">
-    <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
-      <a href="index.html" class="font-bold text-lg">Agar Transportation Solutions PLC</a>
-      <a href="index.html" class="text-sm underline">Back to Home</a>
+  <nav>
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-badge">AGAR</div>
+        <div class="brand-text">
+          <strong>Agar Transportation</strong>
+          <span>Solutions PLC</span>
+        </div>
+      </a>
+      <a href="index.html" class="btn-outline-sm">&larr; Back to home</a>
     </div>
   </nav>
 
-  <main class="max-w-xl mx-auto px-4 py-10">
-    <!-- Role Switcher Tabs -->
-    <div class="grid grid-cols-2 gap-2 bg-gray-200 p-1 rounded-lg mb-6">
-      <button id="tab-commuter" onclick="switchTab('commuter')" class="py-2 rounded-md font-semibold bg-white text-emerald-700 shadow">
-        Commuter Signup
-      </button>
-      <button id="tab-owner" onclick="switchTab('owner')" class="py-2 rounded-md font-semibold text-gray-600">
-        Taxi Owner Signup
-      </button>
+  <main class="form-wrap">
+    <div class="role-switch">
+      <button type="button" id="tab-commuter" class="role-btn active" onclick="switchTab('commuter')">For Commuters</button>
+      <button type="button" id="tab-owner" class="role-btn" onclick="switchTab('owner')">For Taxi Owners</button>
     </div>
 
-    <div id="status-box" class="hidden mb-4 p-4 rounded-lg text-sm font-medium"></div>
+    <div id="status-box" class="status hidden"></div>
 
-    <!-- Commuter Form -->
-    <form id="commuter-form" class="bg-white p-6 rounded-xl shadow space-y-4">
-      <h2 class="text-xl font-bold text-gray-900">Commuter Registration</h2>
-      <div>
-        <label class="block text-sm font-medium mb-1">Full Name *</label>
-        <input type="text" id="c-name" required class="w-full border rounded-lg px-3 py-2" placeholder="Abebe Kebede" />
+    <form id="commuter-form" class="card">
+      <div class="kicker">Commuter Registration</div>
+      <h1>Reserve a standing seat.</h1>
+      <p class="sub">Tell us your corridor and travel times so ATS can pair you with a dedicated taxi.</p>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Full Name *</label>
+          <input type="text" id="c-name" required placeholder="e.g. Tsion Jenber" />
+        </div>
+        <div class="field">
+          <label>Phone Number *</label>
+          <input type="tel" id="c-phone" required placeholder="09..." />
+        </div>
       </div>
-      <div>
-        <label class="block text-sm font-medium mb-1">Phone Number *</label>
-        <input type="tel" id="c-phone" required class="w-full border rounded-lg px-3 py-2" placeholder="0911..." />
+
+      <div class="field-row">
+        <div class="field">
+          <label>Home / Pick-up Area *</label>
+          <input type="text" id="c-pickup" required placeholder="e.g. Megenagna" />
+        </div>
+        <div class="field">
+          <label>Work / Drop-off Area *</label>
+          <input type="text" id="c-dropoff" required placeholder="e.g. Mexico" />
+        </div>
       </div>
-      <div>
-        <label class="block text-sm font-medium mb-1">Pickup Location</label>
-        <input type="text" id="c-pickup" class="w-full border rounded-lg px-3 py-2" placeholder="e.g. Kara / Kotebe" />
+
+      <div class="field-row">
+        <div class="field">
+          <label>Morning &amp; Noon Times</label>
+          <input type="text" id="c-times" value="07:00 · 12:30" />
+        </div>
+        <div class="field">
+          <label>Travel Days</label>
+          <select id="c-days">
+            <option value="Mon–Fri">Mon–Fri</option>
+            <option value="Mon–Sat">Mon–Sat</option>
+          </select>
+        </div>
       </div>
-      <div>
-        <label class="block text-sm font-medium mb-1">Dropoff Location</label>
-        <input type="text" id="c-dropoff" class="w-full border rounded-lg px-3 py-2" placeholder="e.g. Bole" />
+
+      <div class="field-row">
+        <div class="field">
+          <label>Category</label>
+          <select id="c-category">
+            <option value="General">General</option>
+            <option value="Corporate">Corporate</option>
+            <option value="Student">Student</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Seats Needed</label>
+          <input type="number" id="c-seats" min="1" max="4" value="1" />
+        </div>
       </div>
-      <div>
-        <label class="block text-sm font-medium mb-1">Preferred Shift</label>
-        <select id="c-shift" class="w-full border rounded-lg px-3 py-2">
-          <option value="Morning">Morning</option>
-          <option value="Evening">Evening</option>
-          <option value="Both">Both (Morning & Evening)</option>
-        </select>
-      </div>
-      <button type="submit" class="w-full bg-emerald-700 text-white font-semibold py-3 rounded-lg hover:bg-emerald-800">
-        Submit Commuter Registration
-      </button>
+
+      <button type="submit" class="btn-submit">Submit commuter route &rarr;</button>
     </form>
 
-    <!-- Taxi Owner Form -->
-    <form id="owner-form" class="hidden bg-white p-6 rounded-xl shadow space-y-4">
-      <h2 class="text-xl font-bold text-gray-900">Taxi Owner Registration</h2>
-      <div>
-        <label class="block text-sm font-medium mb-1">Owner Full Name *</label>
-        <input type="text" id="o-name" required class="w-full border rounded-lg px-3 py-2" placeholder="Full Name" />
+    <form id="owner-form" class="card hidden">
+      <div class="kicker">Taxi Owner Registration</div>
+      <h1>Register your taxi.</h1>
+      <p class="sub">Share your plate number, corridor, and payment slip for weekday commuter matching.</p>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Owner / Driver Name *</label>
+          <input type="text" id="o-name" required placeholder="e.g. Dawit Tadesse" />
+        </div>
+        <div class="field">
+          <label>Phone Number *</label>
+          <input type="tel" id="o-phone" required placeholder="09..." />
+        </div>
       </div>
-      <div>
-        <label class="block text-sm font-medium mb-1">Phone Number *</label>
-        <input type="tel" id="o-phone" required class="w-full border rounded-lg px-3 py-2" placeholder="0911..." />
+
+      <div class="field-row">
+        <div class="field">
+          <label>Plate Number *</label>
+          <input type="text" id="o-plate" required placeholder="e.g. AA 3 · 12458" />
+        </div>
+        <div class="field">
+          <label>Available Seats</label>
+          <input type="number" id="o-seats" min="1" max="14" value="4" />
+        </div>
       </div>
-      <div>
-        <label class="block text-sm font-medium mb-1">Car Plate Number *</label>
-        <input type="text" id="o-plate" required class="w-full border rounded-lg px-3 py-2" placeholder="e.g. AA 2 B12345" />
+
+      <div class="field">
+        <label>Operating Corridor / Areas *</label>
+        <input type="text" id="o-route" required placeholder="e.g. Bole Medhanialem – Megenagna – Kazanchis" />
       </div>
-      <div>
-        <label class="block text-sm font-medium mb-1">Operating Route</label>
-        <input type="text" id="o-route" class="w-full border rounded-lg px-3 py-2" placeholder="e.g. Bole - Kara" />
+
+      <div class="field">
+        <label>Upload Payment Slip (Photo or PDF)</label>
+        <input type="file" id="o-slip" accept="image/*,.pdf" />
       </div>
-      <div>
-        <label class="block text-sm font-medium mb-1">Upload Payment Slip (Photo or PDF)</label>
-        <input type="file" id="o-slip" accept="image/*,.pdf" class="w-full border rounded-lg px-3 py-2 text-sm" />
-      </div>
-      <button type="submit" id="o-submit" class="w-full bg-emerald-700 text-white font-semibold py-3 rounded-lg hover:bg-emerald-800">
-        Submit Taxi Owner Registration
-      </button>
+
+      <button type="submit" id="o-submit" class="btn-submit">Submit taxi registration &rarr;</button>
     </form>
   </main>
 
   <script src="app.js"></script>
 </body>
 </html>
-
