@@ -166,11 +166,28 @@
       <div class="page-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
         <div>
           <div class="kicker">Addis Ababa Corridors</div>
-          <h1>Live map</h1>
-          <p>Active pick-up corridors and real-time moving taxis.</p>
+          <h1>Live map &amp; Route Planner</h1>
+          <p>Search any two places in Addis Ababa to trace the ground road route, measure kilometers, and track moving taxis.</p>
         </div>
-        <button class="btn-forest" style="margin:0;cursor:pointer;" onclick="simulateDemoRide()">&#9654; Simulate Moving Taxi</button>
+        <button class="btn-forest" style="margin:0;cursor:pointer;" onclick="simulateDemoRide()">&#9654; Simulate Taxi on Route</button>
       </div>
+
+      <!-- Place Search & Distance Bar -->
+      <div class="panel-card" style="padding:18px;margin-bottom:16px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;">
+          <div>
+            <label style="display:block;font-size:12px;font-weight:500;margin-bottom:5px;">Start / Pick-up Place</label>
+            <input type="text" id="route-start" placeholder="e.g. Megenagna, Addis Ababa" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;background:var(--bg);" />
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:500;margin-bottom:5px;">Destination / Drop-off Place</label>
+            <input type="text" id="route-end" placeholder="e.g. Mexico Square, Addis Ababa" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;background:var(--bg);" />
+          </div>
+          <button type="button" onclick="calculateGroundRoute()" class="btn-forest" style="margin:0;padding:11px 20px;cursor:pointer;">Find Ground Route</button>
+        </div>
+        <div id="route-metrics" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:13px;color:var(--forest);font-weight:500;"></div>
+      </div>
+
       <div class="panel-card" style="overflow:hidden; padding:0;">
         <div id="addis-map" style="width:100%; height:460px;"></div>
       </div>
@@ -283,26 +300,104 @@
         .subscribe();
     }
 
+    let activeRouteLayer = null;
+    let activeStartMarker = null;
+    let activeEndMarker = null;
+    let currentRouteCoords = [
+      [8.9975, 38.7867], [9.0020, 38.7900], [9.0075, 38.7935],
+      [9.0140, 38.7975], [9.0205, 38.8012], [9.0190, 38.7910],
+      [9.0172, 38.7810], [9.0156, 38.7712]
+    ];
+
+    async function geocodeAddis(query) {
+      const q = query.toLowerCase().includes("addis") ? query : query + ", Addis Ababa, Ethiopia";
+      const url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q);
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data || !data.length) return null;
+      return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), label: data[0].display_name.split(",")[0] };
+    }
+
+    async function calculateGroundRoute() {
+      const startText = document.getElementById("route-start").value.trim();
+      const endText = document.getElementById("route-end").value.trim();
+      const metricsBox = document.getElementById("route-metrics");
+
+      if (!startText || !endText) {
+        alert("Please enter both a Start place and a Destination place.");
+        return;
+      }
+
+      metricsBox.style.display = "block";
+      metricsBox.textContent = "Searching places and calculating ground road route...";
+
+      const startPt = await geocodeAddis(startText);
+      const endPt = await geocodeAddis(endText);
+
+      if (!startPt || !endPt) {
+        metricsBox.textContent = "Could not find one of those places. Try adding a nearby landmark (e.g. Yeka, Bole, CMC, Piazza, Mexico).";
+        return;
+      }
+
+      // Fetch real road geometry & distance from OSRM
+      const osrmUrl = "https://router.project-osrm.org/route/v1/driving/" +
+        startPt.lng + "," + startPt.lat + ";" + endPt.lng + "," + endPt.lat +
+        "?overview=full&geometries=geojson";
+
+      const routeRes = await fetch(osrmUrl);
+      const routeData = await routeRes.json();
+
+      if (!routeData.routes || !routeData.routes.length) {
+        metricsBox.textContent = "No ground driving route found between those two points.";
+        return;
+      }
+
+      const route = routeData.routes[0];
+      const km = (route.distance / 1000).toFixed(2);
+      const mins = Math.round(route.duration / 60);
+
+      // Convert [lng, lat] to Leaflet [lat, lng]
+      currentRouteCoords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+
+      if (activeRouteLayer) mapInstance.removeLayer(activeRouteLayer);
+      if (activeStartMarker) mapInstance.removeLayer(activeStartMarker);
+      if (activeEndMarker) mapInstance.removeLayer(activeEndMarker);
+
+      activeStartMarker = L.marker([startPt.lat, startPt.lng]).addTo(mapInstance)
+        .bindPopup("<strong>Start:</strong> " + startPt.label).openPopup();
+      activeEndMarker = L.marker([endPt.lat, endPt.lng]).addTo(mapInstance)
+        .bindPopup("<strong>Destination:</strong> " + endPt.label);
+
+      activeRouteLayer = L.polyline(currentRouteCoords, {
+        color: "#d97706",
+        weight: 5
+      }).addTo(mapInstance);
+
+      mapInstance.fitBounds(activeRouteLayer.getBounds(), { padding: [40, 40] });
+
+      metricsBox.innerHTML =
+        "Ground Route: <strong>" + startPt.label + " &rarr; " + endPt.label + "</strong> &nbsp;|&nbsp; " +
+        "Distance: <strong>" + km + " km</strong> &nbsp;|&nbsp; " +
+        "Est. Drive Time: <strong>~" + mins + " min</strong>";
+    }
+
     function simulateDemoRide() {
-      const path = [
-        [8.9975, 38.7867], [9.0020, 38.7900], [9.0075, 38.7935],
-        [9.0140, 38.7975], [9.0205, 38.8012], [9.0190, 38.7910],
-        [9.0172, 38.7810], [9.0156, 38.7712]
-      ];
+      if (!currentRouteCoords || !currentRouteCoords.length) return;
       let step = 0;
+      const stride = Math.max(1, Math.floor(currentRouteCoords.length / 25));
       const timer = setInterval(() => {
-        if (step >= path.length) {
+        if (step >= currentRouteCoords.length) {
           clearInterval(timer);
           return;
         }
         updateCarMarker({
           plate_number: "AA 3 · 12458",
           driver_name: "Dawit T. (Live)",
-          lat: path[step][0],
-          lng: path[step][1]
+          lat: currentRouteCoords[step][0],
+          lng: currentRouteCoords[step][1]
         });
-        step++;
-      }, 1000);
+        step += stride;
+      }, 600);
     }
     async function init() {
       const { data } = await db.auth.getSession();
