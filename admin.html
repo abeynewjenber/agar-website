@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Staff Console | Agar Transportation Solutions PLC</title>
+  <title>ATS Console | Agar Transportation Solutions PLC</title>
   <link rel="preconnect" href="https://googleapis.com" />
   <link rel="preconnect" href="https://gstatic.com" crossorigin />
   <link href="https://googleapis.com" rel="stylesheet" />
@@ -26,130 +26,190 @@
     }
     h1, h2 { font-family: 'Playfair Display', Georgia, serif; font-weight: 400; letter-spacing: -0.02em; }
     a { text-decoration: none; color: inherit; }
-    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-    nav { background: var(--surface); border-bottom: 1px solid var(--border); }
-    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .container { max-width: 1220px; margin: 0 auto; padding: 0 24px; }
+
+    /* Top Header & 8-Item Pill Nav */
+    header.topbar { background: var(--bg); border-bottom: 1px solid var(--border); padding: 14px 0; }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand-link { display: flex; align-items: center; gap: 10px; }
     .brand-badge {
       width: 34px; height: 34px; border-radius: 8px; background: var(--forest); color: #fff;
       display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 10px;
     }
-    .nav-right { display: flex; align-items: center; gap: 12px; font-size: 13px; }
-    .btn-sm {
+    .nav-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nav-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 15px; border-radius: 999px; border: none; background: transparent;
+      font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; font-family: inherit;
+      transition: all 0.15s;
+    }
+    .nav-pill:hover { color: var(--ink); background: var(--pill-bg); }
+    .nav-pill.active { background: var(--forest); color: #ffffff; }
+    .signout-btn {
       border: 1px solid var(--border); background: var(--surface); padding: 7px 14px;
       border-radius: 999px; font-size: 12px; font-weight: 500; cursor: pointer;
     }
-    .btn-dark-sm { background: var(--forest); color: #fff; border: none; }
 
-    .header-band { padding: 36px 0 24px; }
-    .kicker { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; color: #8c7a5b; text-transform: uppercase; margin-bottom: 6px; }
-    .header-band h1 { font-size: 36px; margin-bottom: 6px; }
-    .header-band p { font-size: 14px; color: var(--muted); }
+    /* Page Header */
+    .page-head { padding: 36px 0 24px; }
+    .kicker { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; color: #b45309; text-transform: uppercase; margin-bottom: 6px; }
+    .page-head h1 { font-size: 36px; margin-bottom: 6px; }
+    .page-head p { font-size: 14px; color: var(--muted); }
 
-    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 28px; flex-wrap: wrap; }
-    .tab-btn {
-      background: transparent; border: none; padding: 10px 16px; font-size: 13px; font-weight: 500;
-      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
-    }
-    .tab-btn.active { color: var(--ink); border-bottom-color: var(--forest); }
-
+    /* Cards & Tables */
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
     .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
     .stat-card span { font-size: 12px; color: var(--muted); }
     .stat-card strong { display: block; font-size: 28px; font-weight: 600; margin-top: 4px; color: var(--forest); }
 
-    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow-x: auto; margin-bottom: 40px; }
+    .panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow-x: auto; margin-bottom: 36px; }
+    .empty-box { padding: 48px 24px; text-align: center; color: var(--muted); font-size: 14px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
     th { padding: 14px 18px; border-bottom: 1px solid var(--border); color: var(--muted); font-weight: 500; background: #fafaf7; }
     td { padding: 14px 18px; border-bottom: 1px solid var(--border); }
-    .badge {
-      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 500;
-      background: #fef3c7; color: #92400e;
-    }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 500; background: #fef3c7; color: #92400e; }
     .badge.approved { background: #dcfce7; color: #166534; }
+    .btn-sm { border: 1px solid var(--border); background: var(--surface); padding: 6px 12px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+    .btn-forest { background: var(--forest); color: #fff; border: none; padding: 10px 18px; border-radius: 999px; font-size: 13px; display: inline-block; margin-top: 14px; }
     .slip-link { color: var(--forest); font-weight: 600; text-decoration: underline; }
     .hidden { display: none; }
     @media (max-width: 768px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
   </style>
 </head>
 <body>
-  <nav>
-    <div class="container nav-inner">
-      <a href="index.html" class="brand">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand-link">
         <div class="brand-badge">AGAR</div>
-        <div><strong style="font-size:14px;">ATS Staff Console</strong></div>
       </a>
-      <div class="nav-right">
-        <span id="admin-email" style="color:var(--muted);"></span>
-        <a href="index.html" class="btn-sm">View Website</a>
-        <button onclick="logout()" class="btn-sm btn-dark-sm">Sign out</button>
-      </div>
+
+      <nav class="nav-pills">
+        <button class="nav-pill active" id="tab-overview" onclick="switchTab('overview')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Overview
+        </button>
+        <button class="nav-pill" id="tab-myride" onclick="switchTab('myride')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          My ride
+        </button>
+        <button class="nav-pill" id="tab-mytaxi" onclick="switchTab('mytaxi')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+          My taxi
+        </button>
+        <button class="nav-pill" id="tab-matching" onclick="switchTab('matching')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          Matching
+        </button>
+        <button class="nav-pill" id="tab-livemap" onclick="switchTab('livemap')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          Live map
+        </button>
+        <button class="nav-pill" id="tab-commuters" onclick="switchTab('commuters')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Commuters
+        </button>
+        <button class="nav-pill" id="tab-taxis" onclick="switchTab('taxis')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>
+          Taxis
+        </button>
+        <button class="nav-pill" id="tab-contracts" onclick="switchTab('contracts')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Contracts
+        </button>
+      </nav>
+
+      <button onclick="logout()" class="signout-btn">Sign out</button>
     </div>
-  </nav>
+  </header>
 
   <main class="container">
-    <div class="header-band">
-      <div class="kicker">Operations &amp; Matching</div>
-      <h1>Staff Console</h1>
-      <p>Monitor commuter route requests, verify taxi registrations, and inspect uploaded payment slips.</p>
-    </div>
+    <section id="view-overview">
+      <div class="page-head">
+        <div class="kicker">ATS Staff &amp; Dashboard</div>
+        <h1 id="welcome-heading">Welcome back</h1>
+        <p>Manage your rides, review commuter &amp; taxi registrations, and build active contracts.</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><span>Total Commuters</span><strong id="stat-commuters">0</strong></div>
+        <div class="stat-card"><span>Registered Taxis</span><strong id="stat-taxis">0</strong></div>
+        <div class="stat-card"><span>Pending Approvals</span><strong id="stat-pending">0</strong></div>
+        <div class="stat-card"><span>Active Contracts</span><strong id="stat-approved">0</strong></div>
+      </div>
+    </section>
 
-    <div class="stats-grid">
-      <div class="stat-card"><span>Total Commuters</span><strong id="stat-commuters">0</strong></div>
-      <div class="stat-card"><span>Registered Taxis</span><strong id="stat-taxis">0</strong></div>
-      <div class="stat-card"><span>Pending Approvals</span><strong id="stat-pending">0</strong></div>
-      <div class="stat-card"><span>Approved / Active</span><strong id="stat-approved">0</strong></div>
-    </div>
+    <section id="view-myride" class="hidden">
+      <div class="page-head"><div class="kicker">Commuter Portal</div><h1>My ride</h1></div>
+      <div class="panel-card empty-box">
+        <p>You don't have a personal commuter route registered under this email yet.</p>
+        <a href="register.html?role=commuter" class="btn-forest">Register a commuter route &rarr;</a>
+      </div>
+    </section>
 
-    <div class="tabs">
-      <button class="tab-btn active" id="btn-commuters" onclick="showSection('commuters')">Commuters</button>
-      <button class="tab-btn" id="btn-taxis" onclick="showSection('taxis')">Taxi Owners &amp; Slips</button>
-    </div>
+    <section id="view-mytaxi" class="hidden">
+      <div class="page-head"><div class="kicker">Taxi Owner Portal</div><h1>My taxi</h1></div>
+      <div class="panel-card empty-box">
+        <p>Register a vehicle plate and corridor to track weekday assignments here.</p>
+        <a href="register.html?role=owner" class="btn-forest">Register a taxi &rarr;</a>
+      </div>
+    </section>
 
-    <div id="sec-commuters" class="table-card">
-      <table>
-        <thead>
-          <tr>
-            <th>Commuter</th>
-            <th>Phone</th>
-            <th>Corridor</th>
-            <th>Times &amp; Days</th>
-            <th>Seats</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="commuters-body">
-          <tr><td colspan="7" style="color:var(--muted);">Loading commuters...</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <section id="view-matching" class="hidden">
+      <div class="page-head"><div class="kicker">ATS Staff</div><h1>Corridor Matching</h1><p>Pair approved commuters with verified taxis operating on the same corridor.</p></div>
+      <div class="panel-card empty-box">
+        <p id="matching-summary">Loading matching pool...</p>
+      </div>
+    </section>
 
-    <div id="sec-taxis" class="table-card hidden">
-      <table>
-        <thead>
-          <tr>
-            <th>Owner / Driver</th>
-            <th>Phone</th>
-            <th>Plate</th>
-            <th>Corridor</th>
-            <th>Seats</th>
-            <th>Payment Slip</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="taxis-body">
-          <tr><td colspan="8" style="color:var(--muted);">Loading taxi owners...</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <section id="view-livemap" class="hidden">
+      <div class="page-head"><div class="kicker">Addis Ababa Corridors</div><h1>Live map</h1><p>Active pick-up and drop-off corridors across Addis Ababa sub-cities.</p></div>
+      <div class="panel-card" style="overflow:hidden;">
+        <iframe width="100%" height="440" frameborder="0" style="border:0;display:block;" src="https://openstreetmap.org"></iframe>
+      </div>
+    </section>
+
+    <section id="view-commuters" class="hidden">
+      <div class="page-head"><div class="kicker">ATS Staff</div><h1>Commuters</h1><p>All commuter route requests submitted to Agar Transportation Solutions.</p></div>
+      <div class="panel-card">
+        <table>
+          <thead><tr><th>Commuter</th><th>Phone</th><th>Corridor</th><th>Times</th><th>Days</th><th>Category</th><th>Seats</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="commuters-body"><tr><td colspan="9">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-taxis" class="hidden">
+      <div class="page-head"><div class="kicker">ATS Staff</div><h1>Taxis</h1><p>Registered taxi owners, vehicle plates, and uploaded payment slips.</p></div>
+      <div class="panel-card">
+        <table>
+          <thead><tr><th>Owner / Driver</th><th>Phone</th><th>Plate</th><th>Corridor</th><th>Seats</th><th>Payment Slip</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="taxis-body"><tr><td colspan="8">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-contracts" class="hidden">
+      <div class="page-head"><div class="kicker">ATS Staff</div><h1>Contracts</h1><p>Approved commuters and taxis ready for monthly written contracts.</p></div>
+      <div class="panel-card">
+        <table>
+          <thead><tr><th>Type</th><th>Name</th><th>Phone</th><th>Corridor / Plate</th><th>Status</th></tr></thead>
+          <tbody id="contracts-body"><tr><td colspan="5">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
   </main>
-
-  <script>
+   <script>
     const SUPABASE_URL = "https://zsyzzzfzosidapobonpl.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpzeXp6emZ6b3NpZGFwb2JvbnBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMTk5MDcsImV4cCI6MjExMjg5NTkwN30.QjEeS42Xp3N4J07LCRKw3DDhrkS-mzA9G3yDrCJAVkU";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const tabs = ["overview", "myride", "mytaxi", "matching", "livemap", "commuters", "taxis", "contracts"];
+
+    function switchTab(name) {
+      tabs.forEach(t => {
+        document.getElementById("view-" + t).classList.toggle("hidden", t !== name);
+        document.getElementById("tab-" + t).classList.toggle("active", t === name);
+      });
+    }
 
     async function init() {
       const { data } = await db.auth.getSession();
@@ -157,15 +217,9 @@
         window.location.href = "login.html";
         return;
       }
-      document.getElementById("admin-email").textContent = data.session.user.email;
+      const userName = data.session.user.email.split("@")[0];
+      document.getElementById("welcome-heading").textContent = "Welcome, " + userName;
       loadData();
-    }
-
-    function showSection(name) {
-      document.getElementById("sec-commuters").classList.toggle("hidden", name !== "commuters");
-      document.getElementById("sec-taxis").classList.toggle("hidden", name !== "taxis");
-      document.getElementById("btn-commuters").classList.toggle("active", name === "commuters");
-      document.getElementById("btn-taxis").classList.toggle("active", name === "taxis");
     }
 
     async function loadData() {
@@ -174,37 +228,46 @@
 
       const cList = commuters || [];
       const tList = taxis || [];
+      const all = [...cList, ...tList];
 
       document.getElementById("stat-commuters").textContent = cList.length;
       document.getElementById("stat-taxis").textContent = tList.length;
-      const all = [...cList, ...tList];
       document.getElementById("stat-pending").textContent = all.filter(x => x.status !== "Approved").length;
       document.getElementById("stat-approved").textContent = all.filter(x => x.status === "Approved").length;
+      document.getElementById("matching-summary").textContent = cList.length + " commuter(s) and " + tList.length + " taxi(s) currently in the matching pool.";
 
-      document.getElementById("commuters-body").innerHTML = cList.length ? cList.map(c => `
-        <tr>
-          <td><strong>${c.full_name || ""}</strong><br><span style="font-size:11px;color:var(--muted);">${c.category || "General"}</span></td>
-          <td>${c.phone || ""}</td>
-          <td>${c.pickup_location || ""} &rarr; ${c.dropoff_location || ""}</td>
-          <td>${c.travel_times || "07:00 · 12:30"}<br><span style="font-size:11px;color:var(--muted);">${c.travel_days || "Mon–Fri"}</span></td>
-          <td>${c.seats || 1}</td>
-          <td><span class="badge ${c.status === "Approved" ? "approved" : ""}">${c.status || "Pending"}</span></td>
-          <td>${c.status !== "Approved" ? `<button class="btn-sm" onclick="approveRow('commuters', ${c.id})">Approve</button>` : "—"}</td>
-        </tr>
-      `).join("") : `<tr><td colspan="7">No commuters registered yet.</td></tr>`;
+      document.getElementById("commuters-body").innerHTML = cList.length ? cList.map(c =>
+        "<tr>" +
+          "<td><strong>" + (c.full_name || "") + "</strong></td>" +
+          "<td>" + (c.phone || "") + "</td>" +
+          "<td>" + (c.pickup_location || "") + " &rarr; " + (c.dropoff_location || "") + "</td>" +
+          "<td>" + (c.travel_times || "07:00 · 12:30") + "</td>" +
+          "<td>" + (c.travel_days || "Mon–Fri") + "</td>" +
+          "<td>" + (c.category || "General") + "</td>" +
+          "<td>" + (c.seats || 1) + "</td>" +
+          "<td><span class='badge " + (c.status === "Approved" ? "approved" : "") + "'>" + (c.status || "Pending") + "</span></td>" +
+          "<td>" + (c.status !== "Approved" ? "<button class='btn-sm' onclick=\"approveRow('commuters', " + c.id + ")\">Approve</button>" : "—") + "</td>" +
+        "</tr>"
+      ).join("") : "<tr><td colspan='9'>No commuters registered yet.</td></tr>";
 
-      document.getElementById("taxis-body").innerHTML = tList.length ? tList.map(t => `
-        <tr>
-          <td><strong>${t.owner_name || ""}</strong></td>
-          <td>${t.phone || ""}</td>
-          <td><span style="background:var(--pill-bg);padding:3px 8px;border-radius:6px;font-weight:600;">${t.plate_number || ""}</span></td>
-          <td>${t.route || ""}</td>
-          <td>${t.seat_capacity || 4}</td>
-          <td>${t.payment_slip_url ? `<a href="${t.payment_slip_url}" target="_blank" class="slip-link">View Slip &nearr;</a>` : "No file"}</td>
-          <td><span class="badge ${t.status === "Approved" ? "approved" : ""}">${t.status || "Pending"}</span></td>
-          <td>${t.status !== "Approved" ? `<button class="btn-sm" onclick="approveRow('taxi_owners', ${t.id})">Approve</button>` : "—"}</td>
-        </tr>
-      `).join("") : `<tr><td colspan="8">No taxis registered yet.</td></tr>`;
+      document.getElementById("taxis-body").innerHTML = tList.length ? tList.map(t =>
+        "<tr>" +
+          "<td><strong>" + (t.owner_name || "") + "</strong></td>" +
+          "<td>" + (t.phone || "") + "</td>" +
+          "<td><span style='background:var(--pill-bg);padding:3px 8px;border-radius:6px;font-weight:600;'>" + (t.plate_number || "") + "</span></td>" +
+          "<td>" + (t.route || "") + "</td>" +
+          "<td>" + (t.seat_capacity || 4) + "</td>" +
+          "<td>" + (t.payment_slip_url ? "<a href='" + t.payment_slip_url + "' target='_blank' class='slip-link'>View Slip &nearr;</a>" : "No file") + "</td>" +
+          "<td><span class='badge " + (t.status === "Approved" ? "approved" : "") + "'>" + (t.status || "Pending") + "</span></td>" +
+          "<td>" + (t.status !== "Approved" ? "<button class='btn-sm' onclick=\"approveRow('taxi_owners', " + t.id + ")\">Approve</button>" : "—") + "</td>" +
+        "</tr>"
+      ).join("") : "<tr><td colspan='8'>No taxis registered yet.</td></tr>";
+
+      const approvedRows = [
+        ...cList.filter(c => c.status === "Approved").map(c => "<tr><td>Commuter</td><td><strong>" + c.full_name + "</strong></td><td>" + c.phone + "</td><td>" + c.pickup_location + " &rarr; " + c.dropoff_location + "</td><td><span class='badge approved'>Approved</span></td></tr>"),
+        ...tList.filter(t => t.status === "Approved").map(t => "<tr><td>Taxi</td><td><strong>" + t.owner_name + "</strong></td><td>" + t.phone + "</td><td>" + t.plate_number + " (" + t.route + ")</td><td><span class='badge approved'>Approved</span></td></tr>")
+      ];
+      document.getElementById("contracts-body").innerHTML = approvedRows.length ? approvedRows.join("") : "<tr><td colspan='5'>No approved contracts yet. Approve a commuter or taxi in the tabs above.</td></tr>";
     }
 
     async function approveRow(table, id) {
