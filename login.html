@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sign In | Agar Transportation Solutions PLC</title>
+  <title>Log In | Agar Transportation Solutions PLC</title>
   <link rel="preconnect" href="https://googleapis.com" />
   <link rel="preconnect" href="https://gstatic.com" crossorigin />
   <link href="https://googleapis.com" rel="stylesheet" />
@@ -15,8 +15,9 @@
       --forest: #17352b;
       --forest-hover: #0f261e;
       --ink: #1a1f1c;
-      --muted: #5c6660;
+      --muted: #6b7280;
       --border: #e5e5df;
+      --input-bg: #eef2f6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -26,111 +27,182 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
     }
-    h1 { font-family: 'Playfair Display', Georgia, serif; font-weight: 400; letter-spacing: -0.02em; }
-    a { text-decoration: none; color: inherit; }
-    nav { border-bottom: 1px solid var(--border); background: rgba(251, 251, 248, 0.94); }
-    .nav-inner { max-width: 1120px; margin: 0 auto; padding: 0 24px; height: 76px; display: flex; align-items: center; justify-content: space-between; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-badge {
-      width: 36px; height: 36px; border-radius: 8px; background: var(--forest); color: #fff;
-      display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 11px;
+    .top-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: var(--forest); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 16px rgba(23, 53, 43, 0.15);
     }
-    .brand-text strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.2; }
-    .brand-text span { font-size: 10px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
-    .btn-outline-sm { border: 1px solid var(--border); background: var(--surface); padding: 8px 18px; border-radius: 999px; font-size: 13px; }
-    .auth-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
-    .auth-card {
-      width: 100%; max-width: 420px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 20px; padding: 40px 32px;
-      box-shadow: 0 12px 32px rgba(23, 53, 43, 0.04); text-align: center;
+    h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; text-align: center; }
+    .subtitle { font-size: 14px; color: var(--muted); margin-bottom: 28px; text-align: center; }
+    .card {
+      width: 100%; max-width: 410px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 18px; padding: 32px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
     }
-    .logo-circle {
-      width: 48px; height: 48px; border-radius: 50%; background: var(--forest); color: #fff;
-      display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12px; margin-bottom: 16px;
+    .google-btn {
+      width: 100%; background: #fff; border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 500;
+      color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: background 0.15s;
     }
-    .auth-card h1 { font-size: 30px; margin-bottom: 6px; }
-    .auth-card p.sub { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
-    .field { text-align: left; margin-bottom: 16px; }
-    label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 6px; color: var(--ink); }
+    .google-btn:hover { background: #f9fafb; }
+    .divider {
+      display: flex; align-items: center; text-align: center;
+      margin: 22px 0; color: #9ca3af; font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    }
+    .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid var(--border); }
+    .divider span { padding: 0 12px; }
+    .field { margin-bottom: 16px; }
+    .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    label { font-size: 13px; font-weight: 500; color: var(--ink); }
+    .forgot-link { font-size: 12px; color: var(--muted); text-decoration: none; }
+    .forgot-link:hover { color: var(--forest); text-decoration: underline; }
+    .input-box { position: relative; display: flex; align-items: center; }
+    .input-icon { position: absolute; left: 13px; color: #6b7280; pointer-events: none; display: flex; }
     input {
-      width: 100%; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px;
-      font-size: 14px; background: var(--bg); outline: none;
+      width: 100%; padding: 11px 14px 11px 38px; border: 1px solid #cbd5e1;
+      border-radius: 10px; font-size: 14px; font-family: inherit;
+      background: var(--input-bg); color: var(--ink); outline: none;
     }
     input:focus { border-color: var(--forest); background: #fff; }
-    .btn-submit {
+    .btn-primary {
       width: 100%; background: var(--forest); color: #fff; border: none;
-      padding: 13px; border-radius: 999px; font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 8px;
+      padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      cursor: pointer; margin-top: 6px;
     }
-    .btn-submit:hover { background: var(--forest-hover); }
-    .err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 10px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; display: none; }
+    .btn-primary:hover { background: var(--forest-hover); }
+    .bottom-text { text-align: center; font-size: 13px; color: var(--muted); margin-top: 22px; }
+    .bottom-text a { color: var(--ink); font-weight: 600; text-decoration: none; cursor: pointer; }
+    .msg { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; }
+    .msg.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .msg.ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .back-home { margin-top: 20px; font-size: 12px; color: var(--muted); text-decoration: none; }
   </style>
 </head>
 <body>
-  <nav>
-    <div class="nav-inner">
-      <a href="index.html" class="brand">
-        <div class="brand-badge">AGAR</div>
-        <div class="brand-text">
-          <strong>Agar Transportation</strong>
-          <span>Solutions PLC</span>
-        </div>
-      </a>
-      <a href="index.html" class="btn-outline-sm">&larr; Home</a>
-    </div>
-  </nav>
+  <div class="top-icon">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+  </div>
+  <h1 id="page-title">Welcome back</h1>
+  <p class="subtitle" id="page-sub">Log in to your account</p>
 
-  <div class="auth-wrap">
-    <div class="auth-card">
-      <div class="logo-circle">AGAR</div>
-      <h1>Welcome back</h1>
-      <p class="sub">Sign in to continue to Agar Transportation Solutions</p>
+  <div class="card">
+    <div id="msg-box" class="msg"></div>
 
-      <div id="err-box" class="err"></div>
+    <button type="button" class="google-btn" onclick="googleLogin()">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+      Continue with Google
+    </button>
 
-      <form id="login-form">
-        <div class="field">
-          <label>Email</label>
+    <div class="divider"><span>OR</span></div>
+
+    <form id="auth-form">
+      <div class="field">
+        <div class="label-row"><label>Email</label></div>
+        <div class="input-box">
+          <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
           <input type="email" id="email" required placeholder="you@example.com" />
         </div>
-        <div class="field">
+      </div>
+
+      <div class="field">
+        <div class="label-row">
           <label>Password</label>
-          <input type="password" id="password" required placeholder="••••••••" />
+          <a href="#" class="forgot-link" onclick="resetPassword(event)">Forgot password?</a>
         </div>
-        <button type="submit" id="login-btn" class="btn-submit">Sign in</button>
-      </form>
-    </div>
+        <div class="input-box">
+          <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+          <input type="password" id="password" required placeholder="••••••••••" />
+        </div>
+      </div>
+
+      <button type="submit" id="submit-btn" class="btn-primary">Log in</button>
+    </form>
+
+    <p class="bottom-text">
+      <span id="toggle-prompt">Don't have an account?</span>
+      <a id="toggle-link" onclick="toggleMode()">Create one</a>
+    </p>
   </div>
+
+  <a href="index.html" class="back-home">&larr; Back to Agar Transportation</a>
 
   <script>
     const SUPABASE_URL = "https://zsyzzzfzosidapobonpl.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpzeXp6emZ6b3NpZGFwb2JvbnBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMTk5MDcsImV4cCI6MjExMjg5NTkwN30.QjEeS42Xp3N4J07LCRKw3DDhrkS-mzA9G3yDrCJAVkU";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    let isSignUp = false;
+
     db.auth.getSession().then(({ data }) => {
       if (data.session) window.location.href = "admin.html";
     });
 
-    document.getElementById("login-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("login-btn");
-      const errBox = document.getElementById("err-box");
-      errBox.style.display = "none";
-      btn.disabled = true;
-      btn.textContent = "Signing in...";
+    function showMsg(text, isErr = true) {
+      const box = document.getElementById("msg-box");
+      box.textContent = text;
+      box.className = isErr ? "msg err" : "msg ok";
+      box.style.display = "block";
+    }
 
-      const { error } = await db.auth.signInWithPassword({
-        email: document.getElementById("email").value.trim(),
-        password: document.getElementById("password").value
+    function toggleMode() {
+      isSignUp = !isSignUp;
+      document.getElementById("page-title").textContent = isSignUp ? "Create an account" : "Welcome back";
+      document.getElementById("page-sub").textContent = isSignUp ? "Sign up to track your ride or taxi" : "Log in to your account";
+      document.getElementById("submit-btn").textContent = isSignUp ? "Create account" : "Log in";
+      document.getElementById("toggle-prompt").textContent = isSignUp ? "Already have an account?" : "Don't have an account?";
+      document.getElementById("toggle-link").textContent = isSignUp ? "Log in" : "Create one";
+      document.getElementById("msg-box").style.display = "none";
+    }
+
+    async function googleLogin() {
+      const { error } = await db.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin + "/admin.html" }
       });
+      if (error) showMsg(error.message, true);
+    }
 
-      if (error) {
-        errBox.textContent = error.message;
-        errBox.style.display = "block";
+    async function resetPassword(e) {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      if (!email) {
+        showMsg("Enter your email address in the Email box first, then click Forgot password.", true);
+        return;
+      }
+      const { error } = await db.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + "/login.html"
+      });
+      if (error) showMsg(error.message, true);
+      else showMsg("Password reset email sent! Check your inbox.", false);
+    }
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submit-btn");
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      btn.disabled = true;
+
+      if (isSignUp) {
+        const { error } = await db.auth.signUp({ email, password });
         btn.disabled = false;
-        btn.textContent = "Sign in";
+        if (error) showMsg(error.message, true);
+        else showMsg("Account created! You can now log in.", false);
       } else {
-        window.location.href = "admin.html";
+        const { error } = await db.auth.signInWithPassword({ email, password });
+        if (error) {
+          showMsg(error.message, true);
+          btn.disabled = false;
+        } else {
+          window.location.href = "admin.html";
+        }
       }
     });
   </script>
