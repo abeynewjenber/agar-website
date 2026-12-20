@@ -1,0 +1,173 @@
+const SUPABASE_URL = "https://zsyzzzfzosidapobonpl.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpzeXp6emZ6b3NpZGFwb2JvbnBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMTk5MDcsImV4cCI6MjExMjg5NTkwN30.QjEeS42Xp3N4J07LCRKw3DDhrkS-mzA9G3yDrCJAVkU";
+
+const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+function makeCell(tr, text, bold) {
+  const td = document.createElement("td");
+  if (bold) {
+    const b = document.createElement("strong");
+    b.textContent = text;
+    td.appendChild(b);
+  } else {
+    td.textContent = text;
+  }
+  tr.appendChild(td);
+  return td;
+}
+
+function makeLink(url, label) {
+  const a = document.createElement("a");
+  a.href = url;
+  a.target = "_blank";
+  a.style.cssText = "color:#17352b;font-weight:600;text-decoration:underline;";
+  a.textContent = label;
+  return a;
+}
+
+async function initAdmin() {
+  if (!db) return;
+
+  const signoutBtn = document.getElementById("signout-btn");
+  if (signoutBtn) {
+    signoutBtn.onclick = async () => {
+      await db.auth.signOut();
+      window.location.href = "login.html";
+    };
+  }
+
+  const { data } = await db.auth.getSession();
+  if (!data.session) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  const name = data.session.user.email.split("@")[0];
+  document.getElementById("welcome-heading").textContent = "Welcome, " + name;
+  loadAllTables();
+}
+
+async function loadAllTables() {
+  const { data: commuters } = await db.from("commuters").select("*").order("created_at", { ascending: false });
+  const { data: taxis } = await db.from("taxi_owners").select("*").order("created_at", { ascending: false });
+
+  const cList = commuters || [];
+  const tList = taxis || [];
+  const all = [...cList, ...tList];
+
+  document.getElementById("stat-commuters").textContent = cList.length;
+  document.getElementById("stat-taxis").textContent = tList.length;
+  document.getElementById("stat-pending").textContent = all.filter(x => x.status !== "Approved").length;
+  document.getElementById("stat-approved").textContent = all.filter(x => x.status === "Approved").length;
+  document.getElementById("matching-summary").textContent = cList.length + " commuter(s) and " + tList.length + " vehicle(s) currently in the matching pool.";
+
+  // Render Commuters
+  const cBody = document.getElementById("commuters-body");
+  cBody.innerHTML = "";
+  if (!cList.length) {
+    cBody.innerHTML = "<tr><td colspan='9'>No commuters registered yet.</td></tr>";
+  } else {
+    cList.forEach(c => {
+      const tr = document.createElement("tr");
+      makeCell(tr, c.full_name || "", true);
+      makeCell(tr, c.phone || "");
+      makeCell(tr, (c.pickup_location || "") + " → " + (c.dropoff_location || ""));
+      makeCell(tr, c.travel_times || "07:00 · 12:30");
+      makeCell(tr, c.travel_days || "Mon–Fri");
+
+      const catTd = makeCell(tr, (c.category || "Regular") + " ", true);
+      if (c.category === "Corporate" && c.company_name) {
+        catTd.appendChild(document.createTextNode("(" + c.company_name + ")"));
+      }
+      if (c.category === "Student") {
+        catTd.appendChild(document.createTextNode("(" + (c.student_level || "Student") + ") "));
+        if (c.student_id_url) catTd.appendChild(makeLink(c.student_id_url, "View ID ↗"));
+      }
+      if (c.category === "Disability" && c.disability_type) {
+        catTd.appendChild(document.createTextNode("(" + c.disability_type + ")"));
+      }
+
+      makeCell(tr, String(c.seats || 1));
+      makeCell(tr, c.status || "Pending");
+
+      const actTd = makeCell(tr, "");
+      if (c.status !== "Approved") {
+        const btn = document.createElement("button");
+        btn.style.cssText = "border:1px solid #e5e5df;background:#fff;padding:5px 12px;border-radius:999px;font-size:12px;cursor:pointer;";
+        btn.textContent = "Approve";
+        btn.onclick = () => approveRecord("commuters", c.id);
+        actTd.appendChild(btn);
+      } else {
+        actTd.textContent = "—";
+      }
+      cBody.appendChild(tr);
+    });
+  }
+
+  // Render Vehicles
+  const tBody = document.getElementById("taxis-body");
+  tBody.innerHTML = "";
+  if (!tList.length) {
+    tBody.innerHTML = "<tr><td colspan='8'>No vehicles registered yet.</td></tr>";
+  } else {
+    tList.forEach(t => {
+      const tr = document.createElement("tr");
+      makeCell(tr, t.owner_name || "", true);
+      makeCell(tr, t.phone || "");
+      makeCell(tr, t.plate_number || "", true);
+      makeCell(tr, t.route || "");
+      makeCell(tr, String(t.seat_capacity || 4));
+
+      const docTd = makeCell(tr, "");
+      if (t.license_url) {
+        docTd.appendChild(makeLink(t.license_url, "License ↗"));
+        docTd.appendChild(document.createTextNode("  "));
+      }
+      if (t.insurance_url) {
+        docTd.appendChild(makeLink(t.insurance_url, "Insurance ↗"));
+      }
+
+      makeCell(tr, t.status || "Pending");
+
+      const actTd = makeCell(tr, "");
+      if (t.status !== "Approved") {
+        const btn = document.createElement("button");
+        btn.style.cssText = "border:1px solid #e5e5df;background:#fff;padding:5px 12px;border-radius:999px;font-size:12px;cursor:pointer;";
+        btn.textContent = "Approve";
+        btn.onclick = () => approveRecord("taxi_owners", t.id);
+        actTd.appendChild(btn);
+      } else {
+        actTd.textContent = "—";
+      }
+      tBody.appendChild(tr);
+    });
+  }
+
+  // Render Contracts
+  const kBody = document.getElementById("contracts-body");
+  kBody.innerHTML = "";
+  const approved = [
+    ...cList.filter(c => c.status === "Approved").map(c => ["Commuter", c.full_name, c.phone, c.pickup_location + " → " + c.dropoff_location]),
+    ...tList.filter(t => t.status === "Approved").map(t => ["Vehicle", t.owner_name, t.phone, t.plate_number + " (" + t.route + ")"])
+  ];
+  if (!approved.length) {
+    kBody.innerHTML = "<tr><td colspan='5'>No approved contracts yet.</td></tr>";
+  } else {
+    approved.forEach(row => {
+      const tr = document.createElement("tr");
+      makeCell(tr, row[0]);
+      makeCell(tr, row[1], true);
+      makeCell(tr, row[2]);
+      makeCell(tr, row[3]);
+      makeCell(tr, "Approved");
+      kBody.appendChild(tr);
+    });
+  }
+}
+
+async function approveRecord(table, id) {
+  await db.from(table).update({ status: "Approved" }).eq("id", id);
+  loadAllTables();
+}
+
+initAdmin();
