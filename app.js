@@ -110,50 +110,56 @@ document.getElementById("commuter-form").addEventListener("submit", async (e) =>
   }
 });
 
+async function uploadDocFile(bucket, file) {
+  const fileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "")}`;
+  const { error } = await db.storage.from(bucket).upload(fileName, file);
+  if (error) throw error;
+  const { data } = db.storage.from(bucket).getPublicUrl(fileName);
+  return data.publicUrl;
+}
+
 document.getElementById("owner-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = document.getElementById("o-submit");
-  btn.disabled = true;
-  btn.textContent = "Uploading & Saving...";
+  const licenseInput = document.getElementById("o-license");
+  const insuranceInput = document.getElementById("o-insurance");
+  const slipInput = document.getElementById("o-slip");
 
-  let slipUrl = null;
-  const fileInput = document.getElementById("o-slip");
-
-  if (fileInput.files.length > 0) {
-    const file = fileInput.files[0];
-    const fileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "")}`;
-    const { error: uploadError } = await db.storage
-      .from("payment-slips")
-      .upload(fileName, file);
-
-    if (uploadError) {
-      showStatus("Payment slip upload failed: " + uploadError.message, true);
-      btn.disabled = false;
-      btn.textContent = "Submit taxi registration →";
-      return;
-    }
-
-    const { data } = db.storage.from("payment-slips").getPublicUrl(fileName);
-    slipUrl = data.publicUrl;
+  if (!licenseInput.files.length || !insuranceInput.files.length) {
+    showStatus("Please upload both your Driving License and Insurance Certificate.", true);
+    return;
   }
 
-  const { error } = await db.from("taxi_owners").insert([{
-    owner_name: document.getElementById("o-name").value.trim(),
-    phone: document.getElementById("o-phone").value.trim(),
-    plate_number: document.getElementById("o-plate").value.trim(),
-    seat_capacity: parseInt(document.getElementById("o-seats").value, 10) || 4,
-    route: document.getElementById("o-route").value.trim(),
-    payment_slip_url: slipUrl,
-    status: "Pending"
-  }]);
+  btn.disabled = true;
+  btn.textContent = "Uploading Documents...";
 
-  btn.disabled = false;
-  btn.textContent = "Submit taxi registration →";
+  try {
+    const licenseUrl = await uploadDocFile("vehicle-docs", licenseInput.files[0]);
+    const insuranceUrl = await uploadDocFile("vehicle-docs", insuranceInput.files[0]);
+    const slipUrl = slipInput.files.length > 0 ? await uploadDocFile("payment-slips", slipInput.files[0]) : null;
 
-  if (error) {
-    showStatus("Error saving registration: " + error.message, true);
-  } else {
-    showStatus("Success! Your taxi registration and payment slip have been saved.");
+    btn.textContent = "Saving Registration...";
+
+    const { error } = await db.from("taxi_owners").insert([{
+      owner_name: document.getElementById("o-name").value.trim(),
+      phone: document.getElementById("o-phone").value.trim(),
+      plate_number: document.getElementById("o-plate").value.trim(),
+      seat_capacity: parseInt(document.getElementById("o-seats").value, 10) || 4,
+      route: document.getElementById("o-route").value.trim(),
+      license_url: licenseUrl,
+      insurance_url: insuranceUrl,
+      payment_slip_url: slipUrl,
+      status: "Pending"
+    }]);
+
+    if (error) throw error;
+
+    showStatus("Success! Your vehicle registration, license, insurance certificate, and payment slip have been saved.");
     e.target.reset();
+  } catch (err) {
+    showStatus("Error: " + err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Submit vehicle registration →";
   }
 });
