@@ -124,7 +124,7 @@
       <div class="field-row">
         <div class="field">
           <label>Full Name *</label>
-          <input type="text" id="c-name" required placeholder="e.g. Tsion Jenber" />
+          <input type="text" id="c-name" required placeholder="e.g. Alemnew Jenber" />
         </div>
         <div class="field">
           <label>Phone Number *</label>
@@ -135,11 +135,11 @@
       <div class="field-row">
         <div class="field">
           <label>Home / Pick-up Area *</label>
-          <input type="text" id="c-pickup" required placeholder="e.g. Megenagna" />
+          <input type="text" id="c-pickup" required placeholder="e.g. Kara Abado" />
         </div>
         <div class="field">
           <label>Work / Drop-off Area *</label>
-          <input type="text" id="c-dropoff" required placeholder="e.g. Mexico" />
+          <input type="text" id="c-dropoff" required placeholder="e.g. Tulu Dimtu" />
         </div>
       </div>
 
@@ -159,11 +159,12 @@
 
       <div class="field-row">
         <div class="field">
-          <label>Category</label>
-          <select id="c-category">
-            <option value="General">General</option>
+          <label>Category *</label>
+          <select id="c-category" onchange="toggleCategoryFields()">
+            <option value="Regular">Regular</option>
             <option value="Corporate">Corporate</option>
             <option value="Student">Student</option>
+            <option value="Disability">Disability</option>
           </select>
         </div>
         <div class="field">
@@ -172,7 +173,41 @@
         </div>
       </div>
 
-      <button type="submit" class="btn-submit">Submit commuter route &rarr;</button>
+      <!-- Conditional Field: Corporate -->
+      <div id="box-corporate" class="field hidden">
+        <label>Company / Organization Name *</label>
+        <input type="text" id="c-company" placeholder="e.g. Commercial Bank of Ethiopia" />
+      </div>
+
+      <!-- Conditional Fields: Student -->
+      <div id="box-student" class="hidden">
+        <div class="field">
+          <label>Education Level *</label>
+          <select id="c-student-level">
+            <option value="Elementary">Elementary School</option>
+            <option value="High School">High School / Preparatory</option>
+            <option value="TVET / College">TVET / College</option>
+            <option value="University">University (e.g. AAU)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Upload Student ID (Photo or PDF) *</label>
+          <input type="file" id="c-student-id" accept="image/*,.pdf" />
+        </div>
+      </div>
+
+      <!-- Conditional Field: Disability -->
+      <div id="box-disability" class="field hidden">
+        <label>Type of Disability / Accessibility Need *</label>
+        <select id="c-disability-type">
+          <option value="Mobility / Physical">Mobility / Physical (e.g. wheelchair, crutches)</option>
+          <option value="Visual Impairment">Visual Impairment (Seeing / Low Vision)</option>
+          <option value="Hearing Impairment">Hearing Impairment</option>
+          <option value="Other Accessibility Need">Other Accessibility Need</option>
+        </select>
+      </div>
+
+      <button type="submit" id="c-submit" class="btn-submit">Submit commuter route &rarr;</button>
     </form>
 
     <form id="owner-form" class="card hidden">
