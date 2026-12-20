@@ -165,7 +165,29 @@ async function loadAllTables() {
     });
   }
 }
-
+  // Render On-Spot Rides
+  const sBody = document.getElementById("spotrides-body");
+  if (sBody) {
+    const { data: spots } = await db.from("spot_rides").select("*").order("created_at", { ascending: false });
+    const sList = spots || [];
+    sBody.innerHTML = "";
+    if (!sList.length) {
+      sBody.innerHTML = "<tr><td colspan='8'>No on-spot rides requested yet.</td></tr>";
+    } else {
+      sList.forEach(s => {
+        const tr = document.createElement("tr");
+        makeCell(tr, s.passenger_name || "", true);
+        makeCell(tr, s.passenger_phone || "");
+        makeCell(tr, (s.pickup_name || "") + " → " + (s.dropoff_name || ""));
+        makeCell(tr, s.vehicle_tier || "Sedan");
+        makeCell(tr, (s.distance_km || 0) + " km");
+        makeCell(tr, (s.estimated_fare_etb || 0) + " ETB", true);
+        makeCell(tr, s.driver_plate ? (s.driver_name + " (" + s.driver_plate + ")") : "Waiting...");
+        makeCell(tr, s.status || "Searching");
+        sBody.appendChild(tr);
+      });
+    }
+  }
 async function approveRecord(table, id) {
   await db.from(table).update({ status: "Approved" }).eq("id", id);
   loadAllTables();
