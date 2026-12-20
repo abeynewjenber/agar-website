@@ -123,7 +123,6 @@ document.getElementById("owner-form").addEventListener("submit", async (e) => {
   const btn = document.getElementById("o-submit");
   const licenseInput = document.getElementById("o-license");
   const insuranceInput = document.getElementById("o-insurance");
-  const slipInput = document.getElementById("o-slip");
 
   if (!licenseInput.files.length || !insuranceInput.files.length) {
     showStatus("Please upload both your Driving License and Insurance Certificate.", true);
@@ -136,7 +135,6 @@ document.getElementById("owner-form").addEventListener("submit", async (e) => {
   try {
     const licenseUrl = await uploadDocFile("vehicle-docs", licenseInput.files[0]);
     const insuranceUrl = await uploadDocFile("vehicle-docs", insuranceInput.files[0]);
-    const slipUrl = slipInput.files.length > 0 ? await uploadDocFile("payment-slips", slipInput.files[0]) : null;
 
     btn.textContent = "Saving Registration...";
 
@@ -148,13 +146,12 @@ document.getElementById("owner-form").addEventListener("submit", async (e) => {
       route: document.getElementById("o-route").value.trim(),
       license_url: licenseUrl,
       insurance_url: insuranceUrl,
-      payment_slip_url: slipUrl,
       status: "Pending"
     }]);
 
     if (error) throw error;
 
-    showStatus("Success! Your vehicle registration, license, insurance certificate, and payment slip have been saved.");
+    showStatus("Success! Your vehicle registration, driving license, and insurance certificate have been saved.");
     e.target.reset();
   } catch (err) {
     showStatus("Error: " + err.message, true);
