@@ -86,7 +86,7 @@ async function calculateGroundRoute() {
   const ep = await geocodeAddis(e);
   if (!sp || !ep) { box.textContent = "Place not found."; return; }
 
-  const res = await fetch("https://project-osrm.org" + sp.lng + "," + sp.lat + ";" + ep.lng + "," + ep.lat + "?overview=full&geometries=geojson&alternatives=3&steps=true");
+  const res = await fetch("https://router.project-osrm.org/route/v1/driving/" + sp.lng + "," + sp.lat + ";" + ep.lng + "," + ep.lat + "?overview=full&geometries=geojson&alternatives=3&steps=true");
   const rd = await res.json();
   if (!rd.routes || !rd.routes.length) { box.textContent = "No route found."; return; }
 
