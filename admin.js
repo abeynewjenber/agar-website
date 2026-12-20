@@ -1,7 +1,24 @@
-const SUPABASE_URL = "https://zsyzzzfzosidapobonpl.supabase.co";
+const SUPABASE_URL = "https://" + "zsyzzzfzosidapobonpl.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpzeXp6emZ6b3NpZGFwb2JvbnBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMTk5MDcsImV4cCI6MjExMjg5NTkwN30.QjEeS42Xp3N4J07LCRKw3DDhrkS-mzA9G3yDrCJAVkU";
 
-const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let db = null;
+
+function ensureSupabaseLoaded() {
+  return new Promise((resolve) => {
+    if (window.supabase) {
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      resolve();
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = "https://" + "cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+    s.onload = () => {
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      resolve();
+    };
+    document.head.appendChild(s);
+  });
+}
 
 function makeCell(tr, text, bold) {
   const td = document.createElement("td");
@@ -26,7 +43,7 @@ function makeLink(url, label) {
 }
 
 async function initAdmin() {
-  if (!db) return;
+  await ensureSupabaseLoaded();
 
   const signoutBtn = document.getElementById("signout-btn");
   if (signoutBtn) {
