@@ -140,11 +140,13 @@
       </div>
     </section>
 
-    <section id="view-myride" class="hidden">
-      <div class="page-head"><div class="kicker">Commuter Portal</div><h1>My ride</h1></div>
-      <div class="panel-card empty-box">
-        <p>You don't have a personal commuter route registered under this email yet.</p>
-        <a href="register.html?role=commuter" class="btn-forest">Register a commuter route &rarr;</a>
+    <section id="view-taxis" class="hidden">
+      <div class="page-head"><div class="kicker">ATS Staff</div><h1>Taxis</h1><p>Registered vehicle owners, plate numbers, driving licenses, and insurance certificates.</p></div>
+      <div class="panel-card">
+        <table>
+          <thead><tr><th>Owner / Driver</th><th>Phone</th><th>Plate</th><th>Corridor</th><th>Seats</th><th>Documents</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="taxis-body"><tr><td colspan="8">Loading...</td></tr></tbody>
+        </table>
       </div>
     </section>
 
@@ -476,8 +478,7 @@
       document.getElementById("taxis-body").innerHTML = tList.length ? tList.map(t => {
         const docs = [
           t.license_url ? "<a href='" + t.license_url + "' target='_blank' class='slip-link'>License &nearr;</a>" : "",
-          t.insurance_url ? "<a href='" + t.insurance_url + "' target='_blank' class='slip-link'>Insurance &nearr;</a>" : "",
-          t.payment_slip_url ? "<a href='" + t.payment_slip_url + "' target='_blank' class='slip-link'>Slip &nearr;</a>" : ""
+          t.insurance_url ? "<a href='" + t.insurance_url + "' target='_blank' class='slip-link'>Insurance &nearr;</a>" : ""
         ].filter(Boolean).join(" &middot; ") || "No files";
 
         return "<tr>" +
