@@ -5,12 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ATS Console | Agar Transportation Solutions PLC</title>
   <link rel="icon" href="logo.png" type="image/png" />
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css / .min.js" />
-  <script src="https://cloudflare.com"></script>
   <style>
     :root {
       --bg: #fbfbf8;
@@ -24,20 +18,20 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg); color: var(--ink);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       line-height: 1.5;
     }
-    h1, h2 { font-family: 'Playfair Display', Georgia, serif; font-weight: 400; letter-spacing: -0.02em; }
+    h1 { font-family: Georgia, serif; font-weight: 400; font-size: 34px; margin-bottom: 6px; }
     a { text-decoration: none; color: inherit; }
-    .container { max-width: 1220px; margin: 0 auto; padding: 0 24px; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    /* Top Bar */
     header.topbar { background: var(--bg); border-bottom: 1px solid var(--border); padding: 14px 0; }
     .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-    .brand-link { display: flex; align-items: center; gap: 10px; }
     .nav-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .nav-pill {
-      display: inline-flex; align-items: center; gap: 7px;
       padding: 8px 15px; border-radius: 999px; border: none; background: transparent;
-      font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; font-family: inherit;
+      font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer;
     }
     .nav-pill:hover { color: var(--ink); background: var(--pill-bg); }
     .nav-pill.active { background: var(--forest); color: #ffffff; }
@@ -45,24 +39,20 @@
       border: 1px solid var(--border); background: var(--surface); padding: 7px 14px;
       border-radius: 999px; font-size: 12px; font-weight: 500; cursor: pointer;
     }
+
+    /* Layout & Cards */
     .page-head { padding: 36px 0 24px; }
     .kicker { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; color: #b45309; text-transform: uppercase; margin-bottom: 6px; }
-    .page-head h1 { font-size: 36px; margin-bottom: 6px; }
     .page-head p { font-size: 14px; color: var(--muted); }
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
     .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
     .stat-card span { font-size: 12px; color: var(--muted); }
     .stat-card strong { display: block; font-size: 28px; font-weight: 600; margin-top: 4px; color: var(--forest); }
-    .panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow-x: auto; margin-bottom: 36px; }
-    .empty-box { padding: 48px 24px; text-align: center; color: var(--muted); font-size: 14px; }
+    .panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow-x: auto; margin-bottom: 36px; padding: 24px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
-    th { padding: 14px 18px; border-bottom: 1px solid var(--border); color: var(--muted); font-weight: 500; background: #fafaf7; }
-    td { padding: 14px 18px; border-bottom: 1px solid var(--border); }
-    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 500; background: #fef3c7; color: #92400e; }
-    .badge.approved { background: #dcfce7; color: #166534; }
-    .btn-sm { border: 1px solid var(--border); background: var(--surface); padding: 6px 12px; border-radius: 999px; font-size: 12px; cursor: pointer; }
-    .btn-forest { background: var(--forest); color: #fff; border: none; padding: 10px 18px; border-radius: 999px; font-size: 13px; display: inline-block; margin-top: 14px; cursor: pointer; }
-    .slip-link { color: var(--forest); font-weight: 600; text-decoration: underline; }
+    th { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--muted); font-weight: 500; background: #fafaf7; }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .btn-forest { background: var(--forest); color: #fff; border: none; padding: 10px 18px; border-radius: 999px; font-size: 13px; display: inline-block; margin-top: 12px; cursor: pointer; }
     .hidden { display: none; }
     @media (max-width: 768px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
   </style>
@@ -70,7 +60,7 @@
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <a href="index.html" class="brand-link">
+      <a href="index.html">
         <img src="logo.png" alt="Agar Transportation Solutions PLC" style="height:42px;width:auto;object-fit:contain;" />
       </a>
       <nav class="nav-pills">
@@ -83,7 +73,7 @@
         <button type="button" class="nav-pill" id="tab-taxis" onclick="switchTab('taxis')">Taxis</button>
         <button type="button" class="nav-pill" id="tab-contracts" onclick="switchTab('contracts')">Contracts</button>
       </nav>
-      <button type="button" onclick="logout()" class="signout-btn">Sign out</button>
+      <button type="button" id="signout-btn" class="signout-btn" onclick="window.location.href='login.html'">Sign out</button>
     </div>
   </header>
 
@@ -101,9 +91,10 @@
         <div class="stat-card"><span>Active Contracts</span><strong id="stat-approved">0</strong></div>
       </div>
     </section>
-        <section id="view-myride" class="hidden">
+
+    <section id="view-myride" class="hidden">
       <div class="page-head"><div class="kicker">Commuter Portal</div><h1>My ride</h1></div>
-      <div class="panel-card empty-box">
+      <div class="panel-card">
         <p>You don't have a personal commuter route registered under this email yet.</p>
         <a href="register.html?role=commuter" class="btn-forest">Register a commuter route &rarr;</a>
       </div>
@@ -111,7 +102,7 @@
 
     <section id="view-mytaxi" class="hidden">
       <div class="page-head"><div class="kicker">Vehicle Owner Portal</div><h1>My taxi</h1></div>
-      <div class="panel-card empty-box">
+      <div class="panel-card">
         <p>Register a vehicle plate and corridor to track weekday assignments here.</p>
         <a href="register.html?role=owner" class="btn-forest">Register a vehicle &rarr;</a>
       </div>
@@ -119,83 +110,51 @@
 
     <section id="view-matching" class="hidden">
       <div class="page-head"><div class="kicker">ATS Staff</div><h1>Corridor Matching</h1><p>Pair approved commuters with verified vehicles operating on the same corridor.</p></div>
-      <div class="panel-card empty-box">
-        <p id="matching-summary">Loading matching pool...</p>
+      <div class="panel-card">
+        <p id="matching-summary">Matching pool will load in Phase 2.</p>
       </div>
     </section>
 
     <section id="view-livemap" class="hidden">
-      <div class="page-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
-        <div>
-          <div class="kicker">Addis Ababa Corridors</div>
-          <h1>Live map &amp; Route Planner</h1>
-          <p>Search any two places in Addis Ababa to trace ground road routes, measure kilometers, and track moving vehicles.</p>
-        </div>
-        <button type="button" class="btn-forest" style="margin:0;" onclick="simulateDemoRide()">&#9654; Simulate Vehicle on Route</button>
-      </div>
-      <div class="panel-card" style="padding:18px;margin-bottom:16px;">
-        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;">
-          <div>
-            <label style="display:block;font-size:12px;font-weight:500;margin-bottom:5px;">Start / Pick-up Place</label>
-            <input type="text" id="route-start" placeholder="e.g. Megenagna" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;background:var(--bg);" />
-          </div>
-          <div>
-            <label style="display:block;font-size:12px;font-weight:500;margin-bottom:5px;">Destination / Drop-off Place</label>
-            <input type="text" id="route-end" placeholder="e.g. Mexico" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;background:var(--bg);" />
-          </div>
-          <button type="button" onclick="calculateGroundRoute()" class="btn-forest" style="margin:0;padding:11px 20px;">Find Ground Route</button>
-        </div>
-        <div id="route-metrics" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:13px;color:var(--forest);font-weight:500;"></div>
-      </div>
-      <div class="panel-card" style="overflow:hidden; padding:0;">
-        <div id="addis-map" style="width:100%; height:460px;"></div>
+      <div class="page-head"><div class="kicker">Addis Ababa Corridors</div><h1>Live map &amp; Route Planner</h1><p>Interactive map and ground route calculator will connect in Phase 3.</p></div>
+      <div class="panel-card">
+        <div id="addis-map" style="width:100%; height:440px; background:#f3f3ee; border-radius:12px; display:flex; align-items:center; justify-content:center; color:var(--muted);">Map container ready</div>
       </div>
     </section>
 
     <section id="view-commuters" class="hidden">
       <div class="page-head"><div class="kicker">ATS Staff</div><h1>Commuters</h1><p>All commuter route requests submitted to Agar Transportation Solutions.</p></div>
-      <div class="panel-card">
+      <div class="panel-card" style="padding:0;">
         <table>
           <thead><tr><th>Commuter</th><th>Phone</th><th>Corridor</th><th>Times</th><th>Days</th><th>Category</th><th>Seats</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="commuters-body"><tr><td colspan="9">Loading...</td></tr></tbody>
+          <tbody id="commuters-body"><tr><td colspan="9">Ready for Phase 2 connection...</td></tr></tbody>
         </table>
       </div>
     </section>
 
     <section id="view-taxis" class="hidden">
       <div class="page-head"><div class="kicker">ATS Staff</div><h1>Taxis &amp; Vehicles</h1><p>Registered vehicle owners, plate numbers, driving licenses, and insurance certificates.</p></div>
-      <div class="panel-card">
+      <div class="panel-card" style="padding:0;">
         <table>
           <thead><tr><th>Owner / Driver</th><th>Phone</th><th>Plate</th><th>Corridor</th><th>Seats</th><th>Documents</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="taxis-body"><tr><td colspan="8">Loading...</td></tr></tbody>
+          <tbody id="taxis-body"><tr><td colspan="8">Ready for Phase 2 connection...</td></tr></tbody>
         </table>
       </div>
     </section>
 
     <section id="view-contracts" class="hidden">
       <div class="page-head"><div class="kicker">ATS Staff</div><h1>Contracts</h1><p>Approved commuters and vehicles ready for monthly written contracts.</p></div>
-      <div class="panel-card">
+      <div class="panel-card" style="padding:0;">
         <table>
           <thead><tr><th>Type</th><th>Name</th><th>Phone</th><th>Corridor / Plate</th><th>Status</th></tr></thead>
-          <tbody id="contracts-body"><tr><td colspan="5">Loading...</td></tr></tbody>
+          <tbody id="contracts-body"><tr><td colspan="5">Ready for Phase 2 connection...</td></tr></tbody>
         </table>
       </div>
     </section>
   </main>
-    <script>
-    const SUPABASE_URL = "https://zsyzzzfzosidapobonpl.supabase.co";
-    const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+  <script>
     const tabs = ["overview", "myride", "mytaxi", "matching", "livemap", "commuters", "taxis", "contracts"];
-    let mapInstance = null;
-    const liveMarkers = {};
-    let routeLayers = [];
-    let allFoundRoutes = [];
-    let activeStartMarker = null;
-    let activeEndMarker = null;
-    let currentRouteCoords = [[8.9975, 38.7867], [9.0075, 38.7935], [9.0205, 38.8012], [9.0156, 38.7712]];
-
     function switchTab(name) {
       tabs.forEach(t => {
         const v = document.getElementById("view-" + t);
@@ -203,236 +162,7 @@
         if (v) v.classList.toggle("hidden", t !== name);
         if (b) b.classList.toggle("active", t === name);
       });
-      if (name === "livemap") setTimeout(initMap, 100);
     }
-
-    function updateCarMarker(taxi) {
-      if (!mapInstance) return;
-      const carIcon = L.divIcon({
-        className: "custom-car",
-        html: "<div style='background:#17352b;color:#fff;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;border:2px solid #fff;'>&#128661; " + taxi.plate_number + "</div>",
-        iconSize: null,
-        iconAnchor: [47, 14]
-      });
-      if (liveMarkers[taxi.plate_number]) {
-        liveMarkers[taxi.plate_number].setLatLng([taxi.lat, taxi.lng]);
-      } else {
-        liveMarkers[taxi.plate_number] = L.marker([taxi.lat, taxi.lng], { icon: carIcon }).addTo(mapInstance).bindPopup(taxi.plate_number);
-      }
-    }
-
-    async function initMap() {
-      if (mapInstance) { mapInstance.invalidateSize(); return; }
-      mapInstance = L.map("addis-map").setView([9.008, 38.782], 13);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(mapInstance);
-      const hubs = [
-        { name: "Bole Medhanialem", coords: [8.9975, 38.7867] },
-        { name: "Megenagna", coords: [9.0205, 38.8012] },
-        { name: "Kazanchis", coords: [9.0156, 38.7712] },
-        { name: "Mexico Square", coords: [9.0104, 38.7445] }
-      ];
-      hubs.forEach(h => L.marker(h.coords).addTo(mapInstance).bindPopup(h.name));
-      const { data } = await db.from("taxi_locations").select("*").eq("is_moving", true);
-      (data || []).forEach(updateCarMarker);
-      db.channel("live-taxis").on("postgres_changes", { event: "*", schema: "public", table: "taxi_locations" }, p => {
-        if (p.new && p.new.is_moving) updateCarMarker(p.new);
-      }).subscribe();
-    }
-
-    async function geocodeAddis(query) {
-      const q = query.toLowerCase().includes("addis") ? query : query + ", Addis Ababa, Ethiopia";
-      const res = await fetch("https://openstreetmap.org" + encodeURIComponent(q));
-      const data = await res.json();
-      if (!data || !data.length) return null;
-      return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), label: data[0].display_name.split(",")[0] };
-    }
-
-    function selectRouteOption(index) {
-      routeLayers.forEach((layer, i) => {
-        layer.setStyle(i === index ? { color: "#17352b", weight: 6, opacity: 1 } : { color: "#9ca3af", weight: 4, opacity: 0.65 });
-        if (i === index) layer.bringToFront();
-      });
-      document.querySelectorAll(".route-opt-btn").forEach((btn, i) => {
-        btn.style.background = i === index ? "#17352b" : "#f3f3ee";
-        btn.style.color = i === index ? "#ffffff" : "#1a1f1c";
-      });
-      currentRouteCoords = allFoundRoutes[index].geometry.coordinates.map(c => [c[1], c[0]]);
-    }
-
-    async function calculateGroundRoute() {
-      const s = document.getElementById("route-start").value.trim();
-      const e = document.getElementById("route-end").value.trim();
-      const box = document.getElementById("route-metrics");
-      if (!s || !e) { alert("Enter both Start and Destination."); return; }
-      box.style.display = "block";
-      box.textContent = "Finding ground routes...";
-      const sp = await geocodeAddis(s);
-      const ep = await geocodeAddis(e);
-      if (!sp || !ep) { box.textContent = "Place not found."; return; }
-      const res = await fetch("https://project-osrm.org" + sp.lng + "," + sp.lat + ";" + ep.lng + "," + ep.lat + "?overview=full&geometries=geojson&alternatives=3&steps=true");
-      const rd = await res.json();
-      if (!rd.routes || !rd.routes.length) { box.textContent = "No route found."; return; }
-      allFoundRoutes = rd.routes.sort((a, b) => a.distance - b.distance);
-      routeLayers.forEach(l => mapInstance.removeLayer(l));
-      routeLayers = [];
-      if (activeStartMarker) mapInstance.removeLayer(activeStartMarker);
-      if (activeEndMarker) mapInstance.removeLayer(activeEndMarker);
-      activeStartMarker = L.marker([sp.lat, sp.lng]).addTo(mapInstance).bindPopup("Start: " + sp.label).openPopup();
-      activeEndMarker = L.marker([ep.lat, ep.lng]).addTo(mapInstance).bindPopup("Destination: " + ep.label);
-      const group = L.featureGroup();
-      box.innerHTML = "";
-      allFoundRoutes.forEach((rt, idx) => {
-        const coords = rt.geometry.coordinates.map(c => [c[1], c[0]]);
-        const poly = L.polyline(coords, { color: idx === 0 ? "#17352b" : "#9ca3af", weight: idx === 0 ? 6 : 4, opacity: idx === 0 ? 1 : 0.65 }).addTo(mapInstance);
-        poly.on("click", () => selectRouteOption(idx));
-        routeLayers.push(poly);
-        group.addLayer(poly);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "route-opt-btn";
-        btn.style.cssText = "border:1px solid #e5e5df;padding:7px 14px;border-radius:999px;font-size:12px;margin-right:8px;margin-top:6px;cursor:pointer;";
-        btn.textContent = "Route " + (idx + 1) + (idx === 0 ? " (Shortest): " : ": ") + (rt.distance / 1000).toFixed(2) + " km (~" + Math.round(rt.duration / 60) + " min)";
-        btn.onclick = () => selectRouteOption(idx);
-        box.appendChild(btn);
-      });
-      mapInstance.fitBounds(group.getBounds(), { padding: [40, 40] });
-      selectRouteOption(0);
-    }
-
-    function simulateDemoRide() {
-      if (!currentRouteCoords.length) return;
-      let step = 0;
-      const stride = Math.max(1, Math.floor(currentRouteCoords.length / 25));
-      const timer = setInterval(() => {
-        if (step >= currentRouteCoords.length) { clearInterval(timer); return; }
-        updateCarMarker({ plate_number: "AA 3 · 12458", lat: currentRouteCoords[step][0], lng: currentRouteCoords[step][1] });
-        step += stride;
-      }, 600);
-    }
-        <script>
-    const SUPABASE_URL = "https://zsyzzzfzosidapobonpl.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpzeXp6emZ6b3NpZGFwb2JvbnBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMTk5MDcsImV4cCI6MjExMjg5NTkwN30.QjEeS42Xp3N4J07LCRKw3DDhrkS-mzA9G3yDrCJAVkU";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    const tabs = ["overview", "myride", "mytaxi", "matching", "livemap", "commuters", "taxis", "contracts"];
-    let mapInstance = null;
-    const liveMarkers = {};
-    let routeLayers = [];
-    let allFoundRoutes = [];
-    let activeStartMarker = null;
-    let activeEndMarker = null;
-    let currentRouteCoords = [[8.9975, 38.7867], [9.0075, 38.7935], [9.0205, 38.8012], [9.0156, 38.7712]];
-
-    function switchTab(name) {
-      tabs.forEach(t => {
-        const v = document.getElementById("view-" + t);
-        const b = document.getElementById("tab-" + t);
-        if (v) v.classList.toggle("hidden", t !== name);
-        if (b) b.classList.toggle("active", t === name);
-      });
-      if (name === "livemap") setTimeout(initMap, 100);
-    }
-
-    function updateCarMarker(taxi) {
-      if (!mapInstance) return;
-      const carIcon = L.divIcon({
-        className: "custom-car",
-        html: "<div style='background:#17352b;color:#fff;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;border:2px solid #fff;'>&#128661; " + taxi.plate_number + "</div>",
-        iconSize: null,
-        iconAnchor: [47, 14]
-      });
-      if (liveMarkers[taxi.plate_number]) {
-        liveMarkers[taxi.plate_number].setLatLng([taxi.lat, taxi.lng]);
-      } else {
-        liveMarkers[taxi.plate_number] = L.marker([taxi.lat, taxi.lng], { icon: carIcon }).addTo(mapInstance).bindPopup(taxi.plate_number);
-      }
-    }
-
-    async function initMap() {
-      if (mapInstance) { mapInstance.invalidateSize(); return; }
-      mapInstance = L.map("addis-map").setView([9.008, 38.782], 13);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(mapInstance);
-      const hubs = [
-        { name: "Bole Medhanialem", coords: [8.9975, 38.7867] },
-        { name: "Megenagna", coords: [9.0205, 38.8012] },
-        { name: "Kazanchis", coords: [9.0156, 38.7712] },
-        { name: "Mexico Square", coords: [9.0104, 38.7445] }
-      ];
-      hubs.forEach(h => L.marker(h.coords).addTo(mapInstance).bindPopup(h.name));
-      const { data } = await db.from("taxi_locations").select("*").eq("is_moving", true);
-      (data || []).forEach(updateCarMarker);
-      db.channel("live-taxis").on("postgres_changes", { event: "*", schema: "public", table: "taxi_locations" }, p => {
-        if (p.new && p.new.is_moving) updateCarMarker(p.new);
-      }).subscribe();
-    }
-
-    async function geocodeAddis(query) {
-      const q = query.toLowerCase().includes("addis") ? query : query + ", Addis Ababa, Ethiopia";
-      const res = await fetch("https://openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q));
-      const data = await res.json();
-      if (!data || !data.length) return null;
-      return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), label: data[0].display_name.split(",")[0] };
-    }
-
-    function selectRouteOption(index) {
-      routeLayers.forEach((layer, i) => {
-        layer.setStyle(i === index ? { color: "#17352b", weight: 6, opacity: 1 } : { color: "#9ca3af", weight: 4, opacity: 0.65 });
-        if (i === index) layer.bringToFront();
-      });
-      document.querySelectorAll(".route-opt-btn").forEach((btn, i) => {
-        btn.style.background = i === index ? "#17352b" : "#f3f3ee";
-        btn.style.color = i === index ? "#ffffff" : "#1a1f1c";
-      });
-      currentRouteCoords = allFoundRoutes[index].geometry.coordinates.map(c => [c[1], c[0]]);
-    }
-
-    async function calculateGroundRoute() {
-      const s = document.getElementById("route-start").value.trim();
-      const e = document.getElementById("route-end").value.trim();
-      const box = document.getElementById("route-metrics");
-      if (!s || !e) { alert("Enter both Start and Destination."); return; }
-      box.style.display = "block";
-      box.textContent = "Finding ground routes...";
-      const sp = await geocodeAddis(s);
-      const ep = await geocodeAddis(e);
-      if (!sp || !ep) { box.textContent = "Place not found."; return; }
-      const res = await fetch("https://project-osrm.org" + sp.lng + "," + sp.lat + ";" + ep.lng + "," + ep.lat + "?overview=full&geometries=geojson&alternatives=3&steps=true");
-      const rd = await res.json();
-      if (!rd.routes || !rd.routes.length) { box.textContent = "No route found."; return; }
-      allFoundRoutes = rd.routes.sort((a, b) => a.distance - b.distance);
-      routeLayers.forEach(l => mapInstance.removeLayer(l));
-      routeLayers = [];
-      if (activeStartMarker) mapInstance.removeLayer(activeStartMarker);
-      if (activeEndMarker) mapInstance.removeLayer(activeEndMarker);
-      activeStartMarker = L.marker([sp.lat, sp.lng]).addTo(mapInstance).bindPopup("Start: " + sp.label).openPopup();
-      activeEndMarker = L.marker([ep.lat, ep.lng]).addTo(mapInstance).bindPopup("Destination: " + ep.label);
-      const group = L.featureGroup();
-      box.innerHTML = "";
-      allFoundRoutes.forEach((rt, idx) => {
-        const coords = rt.geometry.coordinates.map(c => [c[1], c[0]]);
-        const poly = L.polyline(coords, { color: idx === 0 ? "#17352b" : "#9ca3af", weight: idx === 0 ? 6 : 4, opacity: idx === 0 ? 1 : 0.65 }).addTo(mapInstance);
-        poly.on("click", () => selectRouteOption(idx));
-        routeLayers.push(poly);
-        group.addLayer(poly);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "route-opt-btn";
-        btn.style.cssText = "border:1px solid #e5e5df;padding:7px 14px;border-radius:999px;font-size:12px;margin-right:8px;margin-top:6px;cursor:pointer;";
-        btn.textContent = "Route " + (idx + 1) + (idx === 0 ? " (Shortest): " : ": ") + (rt.distance / 1000).toFixed(2) + " km (~" + Math.round(rt.duration / 60) + " min)";
-        btn.onclick = () => selectRouteOption(idx);
-        box.appendChild(btn);
-      });
-      mapInstance.fitBounds(group.getBounds(), { padding: [40, 40] });
-      selectRouteOption(0);
-    }
-
-    function simulateDemoRide() {
-      if (!currentRouteCoords.length) return;
-      let step = 0;
-      const stride = Math.max(1, Math.floor(currentRouteCoords.length / 25));
-      const timer = setInterval(() => {
-        if (step >= currentRouteCoords.length) { clearInterval(timer); return; }
-        updateCarMarker({ plate_number: "AA 3 · 12458", lat: currentRouteCoords[step][0], lng: currentRouteCoords[step][1] });
-        step += stride;
-      }, 600);
-    }
+  </script>
+</body>
+</html>
