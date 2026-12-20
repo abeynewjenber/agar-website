@@ -145,8 +145,19 @@
 
       <div class="field-row">
         <div class="field">
-          <label>Morning &amp; Noon Times</label>
-          <input type="text" id="c-times" value="07:00 · 12:30" />
+          <label>Morning Pick-up Time *</label>
+          <input type="time" id="c-morning-pickup" required value="07:00" />
+        </div>
+        <div class="field">
+          <label>Morning Destination Arrival *</label>
+          <input type="time" id="c-morning-arrival" required value="08:00" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Afternoon Return Pick-up *</label>
+          <input type="time" id="c-afternoon-pickup" required value="17:00" />
         </div>
         <div class="field">
           <label>Travel Days</label>
