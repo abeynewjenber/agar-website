@@ -246,6 +246,25 @@
           <label>Passenger / Seat Capacity *</label>
           <input type="number" id="o-seats" min="1" required placeholder="e.g. 4, 12, 30, 60" value="4" />
         </div>
+              <div class="field-row">
+        <div class="field">
+          <label>Service Type *</label>
+          <select id="o-service-mode">
+            <option value="On-Spot">On-Spot Ride Only (Like Ride / Yango)</option>
+            <option value="Contract">Monthly Contract Only</option>
+            <option value="Both">Both (On-Spot + Contract)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Vehicle Category *</label>
+          <select id="o-vehicle-type">
+            <option value="Mini / Economy">Mini / Economy (Small Car)</option>
+            <option value="Sedan">Sedan (4 Seats)</option>
+            <option value="Minibus">Minibus (12–14 Seats)</option>
+            <option value="Bus">Mid-Bus / Bus (25+ Seats)</option>
+          </select>
+        </div>
+      </div>
       </div>
 
       <div class="field">
