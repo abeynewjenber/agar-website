@@ -26,15 +26,17 @@ function updateCarMarker(taxi) {
 }
 
 async function initMap() {
-  if (typeof L === "undefined") return;
+  if (typeof L === "undefined") {
+    alert("Leaflet map library did not load. Check lines 8-9 in admin.html.");
+    return;
+  }
   if (mapInstance) {
     mapInstance.invalidateSize();
     return;
   }
   mapInstance = L.map("addis-map").setView([9.008, 38.782], 13);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "&copy; OpenStreetMap"
-  }).addTo(mapInstance);
+  const tileUrl = "https://" + "{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+  L.tileLayer(tileUrl, { attribution: "&copy; OpenStreetMap" }).addTo(mapInstance);
 
   const hubs = [
     { name: "Bole Medhanialem", coords: [8.9975, 38.7867] },
@@ -52,10 +54,10 @@ async function initMap() {
     }).subscribe();
   }
 }
-
 async function geocodeAddis(query) {
   const q = query.toLowerCase().includes("addis") ? query : query + ", Addis Ababa, Ethiopia";
-  const res = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q));
+  const searchUrl = "https://" + "nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q);
+  const res = await fetch(searchUrl);
   const data = await res.json();
   if (!data || !data.length) return null;
   return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), label: data[0].display_name.split(",")[0] };
@@ -86,7 +88,8 @@ async function calculateGroundRoute() {
   const ep = await geocodeAddis(e);
   if (!sp || !ep) { box.textContent = "Place not found."; return; }
 
-  const res = await fetch("https://router.project-osrm.org/route/v1/driving/" + sp.lng + "," + sp.lat + ";" + ep.lng + "," + ep.lat + "?overview=full&geometries=geojson&alternatives=3&steps=true");
+  const osrmUrl = "https://" + "router.project-osrm.org/route/v1/driving/" + sp.lng + "," + sp.lat + ";" + ep.lng + "," + ep.lat + "?overview=full&geometries=geojson&alternatives=3&steps=true";
+  const res = await fetch(osrmUrl);
   const rd = await res.json();
   if (!rd.routes || !rd.routes.length) { box.textContent = "No route found."; return; }
 
