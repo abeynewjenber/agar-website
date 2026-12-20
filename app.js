@@ -22,6 +22,13 @@ function switchTab(role) {
   }
 }
 
+function toggleCategoryFields() {
+  const cat = document.getElementById("c-category").value;
+  document.getElementById("box-corporate").classList.toggle("hidden", cat !== "Corporate");
+  document.getElementById("box-student").classList.toggle("hidden", cat !== "Student");
+  document.getElementById("box-disability").classList.toggle("hidden", cat !== "Disability");
+}
+
 if (new URLSearchParams(window.location.search).get("role") === "owner") {
   switchTab("owner");
 }
@@ -30,10 +37,48 @@ function showStatus(msg, isError = false) {
   const box = document.getElementById("status-box");
   box.textContent = msg;
   box.className = isError ? "status err" : "status ok";
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 document.getElementById("commuter-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const btn = document.getElementById("c-submit");
+  const cat = document.getElementById("c-category").value;
+
+  const companyName = cat === "Corporate" ? document.getElementById("c-company").value.trim() : null;
+  const studentLevel = cat === "Student" ? document.getElementById("c-student-level").value : null;
+  const disabilityType = cat === "Disability" ? document.getElementById("c-disability-type").value : null;
+
+  if (cat === "Corporate" && !companyName) {
+    showStatus("Please enter your Company / Organization Name.", true);
+    return;
+  }
+
+  let studentIdUrl = null;
+  if (cat === "Student") {
+    const idInput = document.getElementById("c-student-id");
+    if (!idInput.files.length) {
+      showStatus("Please upload a photo or PDF of your Student ID.", true);
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "Uploading Student ID...";
+    const file = idInput.files[0];
+    const fileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "")}`;
+    const { error: upErr } = await db.storage.from("student-ids").upload(fileName, file);
+    if (upErr) {
+      showStatus("Student ID upload failed: " + upErr.message, true);
+      btn.disabled = false;
+      btn.textContent = "Submit commuter route →";
+      return;
+    }
+    const { data } = db.storage.from("student-ids").getPublicUrl(fileName);
+    studentIdUrl = data.publicUrl;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Saving registration...";
+
   const { error } = await db.from("commuters").insert([{
     full_name: document.getElementById("c-name").value.trim(),
     phone: document.getElementById("c-phone").value.trim(),
@@ -41,16 +86,24 @@ document.getElementById("commuter-form").addEventListener("submit", async (e) =>
     dropoff_location: document.getElementById("c-dropoff").value.trim(),
     travel_times: document.getElementById("c-times").value.trim(),
     travel_days: document.getElementById("c-days").value,
-    category: document.getElementById("c-category").value,
+    category: cat,
+    company_name: companyName,
+    student_level: studentLevel,
+    student_id_url: studentIdUrl,
+    disability_type: disabilityType,
     seats: parseInt(document.getElementById("c-seats").value, 10) || 1,
     status: "Pending"
   }]);
+
+  btn.disabled = false;
+  btn.textContent = "Submit commuter route →";
 
   if (error) {
     showStatus("Error saving registration: " + error.message, true);
   } else {
     showStatus("Thank you! Your commuter route has been submitted (Status: Pending).");
     e.target.reset();
+    toggleCategoryFields();
   }
 });
 
