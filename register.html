@@ -221,10 +221,10 @@
       <button type="submit" id="c-submit" class="btn-submit">Submit commuter route &rarr;</button>
     </form>
 
-    <form id="owner-form" class="card hidden">
-      <div class="kicker">Taxi Owner Registration</div>
-      <h1>Register your taxi.</h1>
-      <p class="sub">Share your plate number, corridor, and payment slip for weekday commuter matching.</p>
+     <form id="owner-form" class="card hidden">
+      <div class="kicker">Vehicle &amp; Taxi Registration</div>
+      <h1>Register your vehicle.</h1>
+      <p class="sub">Share your plate number, passenger capacity, driving license, insurance certificate, and payment slip.</p>
 
       <div class="field-row">
         <div class="field">
@@ -243,8 +243,8 @@
           <input type="text" id="o-plate" required placeholder="e.g. AA 3 · 12458" />
         </div>
         <div class="field">
-          <label>Available Seats</label>
-          <input type="number" id="o-seats" min="1" max="14" value="4" />
+          <label>Passenger / Seat Capacity *</label>
+          <input type="number" id="o-seats" min="1" required placeholder="e.g. 4, 12, 30, 60" value="4" />
         </div>
       </div>
 
@@ -253,12 +253,23 @@
         <input type="text" id="o-route" required placeholder="e.g. Bole Medhanialem – Megenagna – Kazanchis" />
       </div>
 
+      <div class="field-row">
+        <div class="field">
+          <label>Driving License (Photo or PDF) *</label>
+          <input type="file" id="o-license" accept="image/*,.pdf" required />
+        </div>
+        <div class="field">
+          <label>Insurance Certificate (Photo or PDF) *</label>
+          <input type="file" id="o-insurance" accept="image/*,.pdf" required />
+        </div>
+      </div>
+
       <div class="field">
         <label>Upload Payment Slip (Photo or PDF)</label>
         <input type="file" id="o-slip" accept="image/*,.pdf" />
       </div>
 
-      <button type="submit" id="o-submit" class="btn-submit">Submit taxi registration &rarr;</button>
+      <button type="submit" id="o-submit" class="btn-submit">Submit vehicle registration &rarr;</button>
     </form>
   </main>
 
