@@ -473,18 +473,24 @@
         "</tr>"
       ).join("") : "<tr><td colspan='9'>No commuters registered yet.</td></tr>";
 
-      document.getElementById("taxis-body").innerHTML = tList.length ? tList.map(t =>
-        "<tr>" +
+      document.getElementById("taxis-body").innerHTML = tList.length ? tList.map(t => {
+        const docs = [
+          t.license_url ? "<a href='" + t.license_url + "' target='_blank' class='slip-link'>License &nearr;</a>" : "",
+          t.insurance_url ? "<a href='" + t.insurance_url + "' target='_blank' class='slip-link'>Insurance &nearr;</a>" : "",
+          t.payment_slip_url ? "<a href='" + t.payment_slip_url + "' target='_blank' class='slip-link'>Slip &nearr;</a>" : ""
+        ].filter(Boolean).join(" &middot; ") || "No files";
+
+        return "<tr>" +
           "<td><strong>" + (t.owner_name || "") + "</strong></td>" +
           "<td>" + (t.phone || "") + "</td>" +
           "<td><span style='background:var(--pill-bg);padding:3px 8px;border-radius:6px;font-weight:600;'>" + (t.plate_number || "") + "</span></td>" +
           "<td>" + (t.route || "") + "</td>" +
           "<td>" + (t.seat_capacity || 4) + "</td>" +
-          "<td>" + (t.payment_slip_url ? "<a href='" + t.payment_slip_url + "' target='_blank' class='slip-link'>View Slip &nearr;</a>" : "No file") + "</td>" +
+          "<td>" + docs + "</td>" +
           "<td><span class='badge " + (t.status === "Approved" ? "approved" : "") + "'>" + (t.status || "Pending") + "</span></td>" +
           "<td>" + (t.status !== "Approved" ? "<button class='btn-sm' onclick=\"approveRow('taxi_owners', " + t.id + ")\">Approve</button>" : "—") + "</td>" +
-        "</tr>"
-      ).join("") : "<tr><td colspan='8'>No taxis registered yet.</td></tr>";
+        "</tr>";
+      }).join("") : "<tr><td colspan='8'>No vehicles registered yet.</td></tr>";
 
       const approvedRows = [
         ...cList.filter(c => c.status === "Approved").map(c => "<tr><td>Commuter</td><td><strong>" + c.full_name + "</strong></td><td>" + c.phone + "</td><td>" + c.pickup_location + " &rarr; " + c.dropoff_location + "</td><td><span class='badge approved'>Approved</span></td></tr>"),
