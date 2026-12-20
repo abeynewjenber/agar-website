@@ -30,11 +30,11 @@
 
     /* Top Bar */
     header.topbar { background: var(--bg); border-bottom: 1px solid var(--border); padding: 14px 0; }
-    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-    .nav-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
+    .nav-pills { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
     .nav-pill {
-      padding: 8px 15px; border-radius: 999px; border: none; background: transparent;
-      font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer;
+      padding: 7px 11px; border-radius: 999px; border: none; background: transparent;
+      font-size: 12.5px; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap;
     }
     .nav-pill:hover { color: var(--ink); background: var(--pill-bg); }
     .nav-pill.active { background: var(--forest); color: #ffffff; }
@@ -96,7 +96,16 @@
           Contracts
         </button>
       </nav>
-      <button type="button" id="signout-btn" class="signout-btn" onclick="window.location.href='login.html'">Sign out</button>
+            <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+        <span style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--ink);background:var(--pill-bg);padding:6px 12px;border-radius:999px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="nav-username">abeynewjenber</span>
+        </span>
+        <button type="button" id="signout-btn" class="signout-btn" style="display:inline-flex;align-items:center;gap:6px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign out
+        </button>
+      </div>
     </div>
   </header>
 
