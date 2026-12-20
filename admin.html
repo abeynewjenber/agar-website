@@ -6,6 +6,8 @@
   <title>ATS Console | Agar Transportation Solutions PLC</title>
   <link rel="icon" href="logo.png" type="image/png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css / .min.js" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css / .min.js"></script>
   <style>
     :root {
       --bg: #fbfbf8;
@@ -60,19 +62,39 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="container topbar-inner">
-      <a href="index.html">
-        <img src="logo.png" alt="Agar Transportation Solutions PLC" style="height:42px;width:auto;object-fit:contain;" />
-      </a>
       <nav class="nav-pills">
-        <button type="button" class="nav-pill active" id="tab-overview" onclick="switchTab('overview')">Overview</button>
-        <button type="button" class="nav-pill" id="tab-myride" onclick="switchTab('myride')">My ride</button>
-        <button type="button" class="nav-pill" id="tab-mytaxi" onclick="switchTab('mytaxi')">My taxi</button>
-        <button type="button" class="nav-pill" id="tab-matching" onclick="switchTab('matching')">Matching</button>
-        <button type="button" class="nav-pill" id="tab-livemap" onclick="switchTab('livemap')">Live map</button>
-        <button type="button" class="nav-pill" id="tab-commuters" onclick="switchTab('commuters')">Commuters</button>
-        <button type="button" class="nav-pill" id="tab-taxis" onclick="switchTab('taxis')">Taxis</button>
-        <button type="button" class="nav-pill" id="tab-contracts" onclick="switchTab('contracts')">Contracts</button>
+        <button type="button" class="nav-pill active" id="tab-overview" onclick="switchTab('overview')" style="display:inline-flex;align-items:center;gap:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Overview
+        </button>
+        <button type="button" class="nav-pill" id="tab-myride" onclick="switchTab('myride')" style="display:inline-flex;align-items:center;gap:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          My ride
+        </button>
+        <button type="button" class="nav-pill" id="tab-mytaxi" onclick="switchTab('mytaxi')" style="display:inline-flex;align-items:center;gap:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+          My taxi
+        </button>
+        <button type="button" class="nav-pill" id="tab-matching" onclick="switchTab('matching')" style="display:inline-flex;align-items:center;gap:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          Matching
+        </button>
+        <button type="button" class="nav-pill" id="tab-livemap" onclick="switchTab('livemap')" style="display:inline-flex;align-items:center;gap:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          Live map
+        </button>
+        <button type="button" class="nav-pill" id="tab-commuters" onclick="switchTab('commuters')" style="display:inline-flex;align-items:center;gap:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Commuters
+        </button>
+        <button type="button" class="nav-pill" id="tab-taxis" onclick="switchTab('taxis')" style="display:inline-flex;align-items:center;gap:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>
+          Taxis
+        </button>
+        <button type="button" class="nav-pill" id="tab-contracts" onclick="switchTab('contracts')" style="display:inline-flex;align-items:center;gap:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Contracts
+        </button>
       </nav>
       <button type="button" id="signout-btn" class="signout-btn" onclick="window.location.href='login.html'">Sign out</button>
     </div>
@@ -117,9 +139,30 @@
     </section>
 
     <section id="view-livemap" class="hidden">
-      <div class="page-head"><div class="kicker">Addis Ababa Corridors</div><h1>Live map &amp; Route Planner</h1><p>Interactive map and ground route calculator will connect in Phase 3.</p></div>
-      <div class="panel-card">
-        <div id="addis-map" style="width:100%; height:440px; background:#f3f3ee; border-radius:12px; display:flex; align-items:center; justify-content:center; color:var(--muted);">Map container ready</div>
+      <div class="page-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div class="kicker">Addis Ababa Corridors</div>
+          <h1>Live map &amp; Route Planner</h1>
+          <p>Search any two places in Addis Ababa to compare ground routes, measure kilometers, and track moving vehicles.</p>
+        </div>
+        <button type="button" class="btn-forest" style="margin:0;" onclick="simulateDemoRide()">&#9654; Simulate Vehicle on Route</button>
+      </div>
+      <div class="panel-card" style="padding:18px;margin-bottom:16px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;">
+          <div>
+            <label style="display:block;font-size:12px;font-weight:500;margin-bottom:5px;">Start / Pick-up Place</label>
+            <input type="text" id="route-start" placeholder="e.g. Megenagna" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;background:var(--bg);" />
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:500;margin-bottom:5px;">Destination / Drop-off Place</label>
+            <input type="text" id="route-end" placeholder="e.g. Mexico" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;background:var(--bg);" />
+          </div>
+          <button type="button" onclick="calculateGroundRoute()" class="btn-forest" style="margin:0;padding:11px 20px;">Find Ground Route</button>
+        </div>
+        <div id="route-metrics" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:13px;color:var(--forest);font-weight:500;"></div>
+      </div>
+      <div class="panel-card" style="overflow:hidden; padding:0;">
+        <div id="addis-map" style="width:100%; height:460px;"></div>
       </div>
     </section>
 
@@ -163,8 +206,10 @@
         if (v) v.classList.toggle("hidden", t !== name);
         if (b) b.classList.toggle("active", t === name);
       });
+      if (name === "livemap" && typeof initMap === "function") setTimeout(initMap, 100);
     }
   </script>
   <script src="admin.js"></script>
+  <script src="map.js"></script>
 </body>
 </html>
