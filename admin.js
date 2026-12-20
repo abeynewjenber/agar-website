@@ -44,6 +44,7 @@ async function initAdmin() {
 
   const name = data.session.user.email.split("@")[0];
   document.getElementById("welcome-heading").textContent = "Welcome, " + name;
+  const navUser = document.getElementById("nav-username"); if (navUser) navUser.textContent = name;
   loadAllTables();
 }
 
