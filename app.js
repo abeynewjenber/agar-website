@@ -143,6 +143,8 @@ document.getElementById("owner-form").addEventListener("submit", async (e) => {
       phone: document.getElementById("o-phone").value.trim(),
       plate_number: document.getElementById("o-plate").value.trim(),
       seat_capacity: parseInt(document.getElementById("o-seats").value, 10) || 4,
+      service_mode: document.getElementById("o-service-mode").value,
+      vehicle_type: document.getElementById("o-vehicle-type").value,
       route: document.getElementById("o-route").value.trim(),
       license_url: licenseUrl,
       insurance_url: insuranceUrl,
