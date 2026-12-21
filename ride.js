@@ -75,7 +75,7 @@ async function geocodePlace(text) {
     return { lat: parseFloat(parts[0]), lng: parseFloat(parts[1]), label: "Current GPS Location" };
   }
   const q = text.toLowerCase().includes("addis") ? text : text + ", Addis Ababa, Ethiopia";
-  const searchUrl = "https://" + "nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q);
+  const searchUrl = "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q);
   const res = await fetch(searchUrl);
   const data = await res.json();
   if (!data || !data.length) return null;
@@ -92,7 +92,7 @@ async function estimateRide() {
   const dPt = await geocodePlace(dText);
   if (!pPt || !dPt) { alert("Could not find one of those locations in Addis Ababa."); return; }
 
-  const osrmUrl = "https://" + "router.project-osrm.org/route/v1/driving/" + pPt.lng + "," + pPt.lat + ";" + dPt.lng + "," + dPt.lat + "?overview=full&geometries=geojson";
+  const osrmUrl = "https://router.project-osrm.org/route/v1/driving/" + pPt.lng + "," + pPt.lat + ";" + dPt.lng + "," + dPt.lat + "?overview=full&geometries=geojson";
   const res = await fetch(osrmUrl);
   const data = await res.json();
   if (!data.routes || !data.routes.length) { alert("No ground road route found."); return; }
