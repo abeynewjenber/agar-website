@@ -16,15 +16,15 @@ function loadExternalLibs() {
   return new Promise((resolve) => {
     const css = document.createElement("link");
     css.rel = "stylesheet";
-    css.href = "https://cdnjs." + "https://cloudflare.com";
+    css.href = "https://cdnjs.cloudflare.com";
     document.head.appendChild(css);
 
     const s1 = document.createElement("script");
-    s1.src = "https://cdn." + "jsdelivr.net/npm/@supabase/supabase-js@2";
+    s1.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
     s1.onload = () => {
       db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       const s2 = document.createElement("script");
-      s2.src = "https://cdnjs." + "https://cloudflare.com";
+      s2.src = "https://cdnjs.cloudflare.com";
       s2.onload = () => resolve();
       document.head.appendChild(s2);
     };
@@ -35,7 +35,7 @@ function loadExternalLibs() {
 async function initRidePage() {
   await loadExternalLibs();
   rideMap = L.map("ride-map").setView([9.0108, 38.7613], 13);
-  const tileUrl = "https://" + "{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+  const tileUrl = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
   L.tileLayer(tileUrl, { attribution: "&copy; OpenStreetMap" }).addTo(rideMap);
 }
 
