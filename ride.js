@@ -16,15 +16,15 @@ function loadExternalLibs() {
   return new Promise((resolve) => {
     const css = document.createElement("link");
     css.rel = "stylesheet";
-    css.href = "https://" + "https://cloudflare.com";
+    css.href = "https://cdnjs." + "https://cloudflare.com";
     document.head.appendChild(css);
 
     const s1 = document.createElement("script");
-    s1.src = "https://" + "cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+    s1.src = "https://cdn." + "jsdelivr.net/npm/@supabase/supabase-js@2";
     s1.onload = () => {
       db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       const s2 = document.createElement("script");
-      s2.src = "https://" + "https://cloudflare.com";
+      s2.src = "https://cdnjs." + "https://cloudflare.com";
       s2.onload = () => resolve();
       document.head.appendChild(s2);
     };
