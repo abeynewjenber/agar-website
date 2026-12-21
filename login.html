@@ -139,7 +139,18 @@
 
     let isSignUp = false;
 
-    db.auth.getSession().then(({ data }) => {
+    db.auth.onAuthStateChange(async (event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        const newPass = prompt("Enter your new password (at least 6 characters):");
+        if (newPass && newPass.length >= 6) {
+          const { error } = await db.auth.updateUser({ password: newPass });
+          if (error) showMsg(error.message, true);
+          else showMsg("Password updated! You are now signed in.", false);
+        }
+      } else if (session) {
+        window.location.href = "admin.html";
+      }
+    });
       if (data.session) window.location.href = "admin.html";
     });
 
