@@ -6,7 +6,6 @@ let rideMap = null;
 let routeLine = null;
 let startPin = null;
 let endPin = null;
-let driverPin = null;
 
 let selectedTier = "Mini / Economy";
 let baseFare = 80;
@@ -36,9 +35,8 @@ function loadExternalLibs() {
 async function initRidePage() {
   await loadExternalLibs();
   rideMap = L.map("ride-map").setView([9.0108, 38.7613], 13);
-  L.tileLayer("https://" + "{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "&copy; OpenStreetMap"
-  }).addTo(rideMap);
+  const tileUrl = "https://" + "{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+  L.tileLayer(tileUrl, { attribution: "&copy; OpenStreetMap" }).addTo(rideMap);
 }
 
 function selectTier(name, base, rate) {
@@ -66,8 +64,6 @@ function useMyGPS() {
   inp.value = "Locating GPS...";
   navigator.geolocation.getCurrentPosition((pos) => {
     inp.value = pos.coords.latitude.toFixed(5) + ", " + pos.coords.longitude.toFixed(5);
-    inp.dataset.lat = pos.coords.latitude;
-    inp.dataset.lng = pos.coords.longitude;
   }, () => {
     inp.value = "";
     alert("Could not get GPS. Please type your neighborhood name.");
@@ -79,13 +75,15 @@ async function geocodePlace(text) {
     return { lat: parseFloat(parts[0]), lng: parseFloat(parts[1]), label: "Current GPS Location" };
   }
   const q = text.toLowerCase().includes("addis") ? text : text + ", Addis Ababa, Ethiopia";
-  const res = await fetch("https://" + "nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q));
+  const searchUrl = "https://" + "nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q);
+  const res = await fetch(searchUrl);
   const data = await res.json();
   if (!data || !data.length) return null;
   return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), label: data[0].display_name.split(",")[0] };
 }
 
 async function estimateRide() {
+  if (!rideMap) await initRidePage();
   const pText = document.getElementById("pickup-input").value.trim();
   const dText = document.getElementById("dropoff-input").value.trim();
   if (!pText || !dText) { alert("Please enter both Pick-up and Destination."); return; }
@@ -94,8 +92,8 @@ async function estimateRide() {
   const dPt = await geocodePlace(dText);
   if (!pPt || !dPt) { alert("Could not find one of those locations in Addis Ababa."); return; }
 
-  const osrm = "https://" + "router.project-osrm.org/route/v1/driving/" + pPt.lng + "," + pPt.lat + ";" + dPt.lng + "," + dPt.lat + "?overview=full&geometries=geojson";
-  const res = await fetch(osrm);
+  const osrmUrl = "https://" + "router.project-osrm.org/route/v1/driving/" + pPt.lng + "," + pPt.lat + ";" + dPt.lng + "," + dPt.lat + "?overview=full&geometries=geojson";
+  const res = await fetch(osrmUrl);
   const data = await res.json();
   if (!data.routes || !data.routes.length) { alert("No ground road route found."); return; }
 
@@ -160,7 +158,6 @@ async function requestSpotRide() {
   panel.style.display = "block";
   panel.textContent = "Ride #" + data.id + " requested (" + latestTrip.fare + " ETB). Searching for an available ATS driver...";
 
-  // Listen in real time for driver acceptance
   db.channel("ride-" + data.id)
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "spot_rides", filter: "id=eq." + data.id }, (payload) => {
       const r = payload.new;
