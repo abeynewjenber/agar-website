@@ -205,6 +205,41 @@ async function loadAllTables() {
       });
     }
   }
+  // Automatic Corridor Matching Engine
+  const mBody = document.getElementById("matching-body");
+  if (mBody) {
+    mBody.innerHTML = "";
+    const matches = [];
+
+    cList.forEach(c => {
+      const pick = (c.pickup_location || "").toLowerCase().trim();
+      const drop = (c.dropoff_location || "").toLowerCase().trim();
+
+      const matchedVehicle = tList.find(t => {
+        const vRoute = (t.route || "").toLowerCase();
+        return (pick && vRoute.includes(pick)) || (drop && vRoute.includes(drop));
+      });
+
+      if (matchedVehicle) {
+        matches.push({ commuter: c, vehicle: matchedVehicle });
+      }
+    });
+
+    if (!matches.length) {
+      mBody.innerHTML = "<tr><td colspan='6'>No matching corridors found yet. Once a commuter and a vehicle share a pick-up or drop-off area, their match will appear here automatically.</td></tr>";
+    } else {
+      matches.forEach(m => {
+        const tr = document.createElement("tr");
+        makeCell(tr, (m.commuter.pickup_location || "") + " → " + (m.commuter.dropoff_location || ""), true);
+        makeCell(tr, (m.commuter.full_name || "") + " (" + (m.commuter.phone || "") + ")");
+        makeCell(tr, m.commuter.travel_times || "07:00 · 12:30");
+        makeCell(tr, (m.vehicle.owner_name || "") + " — " + (m.vehicle.plate_number || ""), true);
+        makeCell(tr, String(m.vehicle.seat_capacity || 4) + " seats");
+        makeCell(tr, (m.commuter.status === "Approved" && m.vehicle.status === "Approved") ? "Confirmed Match" : "Ready to Approve");
+        mBody.appendChild(tr);
+      });
+    }
+  }
 async function approveRecord(table, id) {
   await db.from(table).update({ status: "Approved" }).eq("id", id);
   loadAllTables();
