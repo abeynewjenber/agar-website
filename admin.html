@@ -269,7 +269,8 @@
   </main>
 
   <script>
-    const tabs = ["overview", "myride", "mytaxi", "matching", "livemap", "spotrides", "commuters", "taxis", "contracts"];
+    const tabs = ["overview", "myride", "mytaxi", "matching", "livemap", "spotrides", "commuters", "taxis", "contracts", "SignOut"];
+    function handleSignOut()
     function switchTab(name) {
       tabs.forEach(t => {
         const v = document.getElementById("view-" + t);
