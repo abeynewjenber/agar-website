@@ -175,9 +175,27 @@
     </section>
 
     <section id="view-matching" class="hidden">
-      <div class="page-head"><div class="kicker">ATS Staff</div><h1>Corridor Matching</h1><p>Pair approved commuters with verified vehicles operating on the same corridor.</p></div>
-      <div class="panel-card">
-        <p id="matching-summary">Matching pool will load in Phase 2.</p>
+      <div class="page-head">
+        <div class="kicker">ATS Staff</div>
+        <h1>Corridor Matching</h1>
+        <p>Automatic pairing of commuters and registered vehicles sharing the same Addis Ababa corridor.</p>
+      </div>
+      <div class="panel-card" style="padding:0;">
+        <table>
+          <thead>
+            <tr>
+              <th>Corridor</th>
+              <th>Commuter(s)</th>
+              <th>Schedule</th>
+              <th>Matched Vehicle &amp; Plate</th>
+              <th>Seats Available</th>
+              <th>Match Status</th>
+            </tr>
+          </thead>
+          <tbody id="matching-body">
+            <tr><td colspan="6">Checking corridor matches...</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
