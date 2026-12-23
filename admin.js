@@ -181,7 +181,6 @@ async function loadAllTables() {
       kBody.appendChild(tr);
     });
   }
-}
   // Render On-Spot Rides
   const sBody = document.getElementById("spotrides-body");
   if (sBody) {
@@ -204,7 +203,6 @@ async function loadAllTables() {
         sBody.appendChild(tr);
       });
     }
-  }
   // Automatic Corridor Matching Engine
   const mBody = document.getElementById("matching-body");
   if (mBody) {
