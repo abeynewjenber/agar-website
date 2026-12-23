@@ -269,16 +269,24 @@
   </main>
 
   <script>
-    const tabs = ["overview", "myride", "mytaxi", "matching", "livemap", "spotrides", "commuters", "taxis", "contracts", "SignOut"];
-    function handleSignOut()
+    const tabs = ["overview", "myride", "mytaxi", "matching", "livemap", "spotrides", "commuters", "taxis", "contracts"];
+
     function switchTab(name) {
-      tabs.forEach(t => {
-        const v = document.getElementById("view-" + t);
-        const b = document.getElementById("tab-" + t);
+      tabs.forEach(function(t) {
+        var v = document.getElementById("view-" + t);
+        var b = document.getElementById("tab-" + t);
         if (v) v.classList.toggle("hidden", t !== name);
         if (b) b.classList.toggle("active", t === name);
       });
-      if (name === "livemap" && typeof initMap === "function") setTimeout(initMap, 100);
+      if (name === "livemap" && typeof initMap === "function") {
+        setTimeout(initMap, 100);
+      }
+    }
+
+    function handleSignOut() {
+      localStorage.clear();
+      sessionStorage.clear();
+      window.location.href = "login.html";
     }
   </script>
   <script src="admin.js"></script>
